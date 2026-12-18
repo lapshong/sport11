@@ -1,0 +1,3844 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>龍安運動大冒險</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#17324f; --muted:#5b7186; --paper:#fffdf4; --sky:#bfe9ff;
+    --grass:#57b84c; --track:#d95f43; --sun:#ffc531; --red:#e63946;
+    --blue:#1d7fe0; --card:#ffffff; --line:#dcebf5; --jersey:#e63946;
+    --shadow:0 10px 28px rgba(23,50,79,.16);
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    background:
+      radial-gradient(560px 300px at 12% -60px, rgba(255,197,49,.55), transparent 65%),
+      linear-gradient(180deg,#8fd8ff 0,#c9f0ff 300px,#e8fbff 520px,#dff5d8 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{ font:inherit; cursor:pointer; min-height:44px; }
+  button:focus-visible, input:focus-visible{ outline:3px solid #ff8a00; outline-offset:2px; }
+  [hidden]{ display:none !important; }
+  main{ max-width:1180px; margin:0 auto; padding:18px 16px 42px; }
+
+  /* ---------- setup ---------- */
+  .setup-wrap{ max-width:920px; margin:0 auto; }
+  .hero{ text-align:center; padding:10px 6px 4px; }
+  .hero .school{
+    display:inline-block; background:var(--ink); color:#fff; font-weight:800;
+    padding:6px 16px; border-radius:999px; letter-spacing:.14em; font-size:15px;
+  }
+  .hero h1{
+    margin:12px 0 6px; font-size:clamp(38px,8vw,64px); line-height:1.08; font-weight:900;
+    color:var(--ink); text-shadow:0 3px 0 #fff, 0 6px 0 rgba(255,197,49,.75);
+  }
+  .hero h1 .hl{ color:var(--red); }
+  .hero p{ margin:0 auto; max-width:620px; font-size:clamp(16px,2.6vw,19px); color:#33536f; font-weight:600; line-height:1.6; }
+  .setup-card{
+    margin-top:20px; background:var(--paper); border:3px solid #fff; border-radius:26px;
+    box-shadow:var(--shadow); padding:22px; display:grid; grid-template-columns:250px 1fr; gap:24px;
+  }
+  .preview{
+    background:linear-gradient(180deg,#aee6ff 0 58%,#7ed37a 58% 100%);
+    border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    padding:16px 10px 12px; min-height:320px; position:relative; overflow:hidden;
+  }
+  .preview::before{
+    content:""; position:absolute; left:-30px; right:-30px; bottom:34px; height:52px;
+    background:var(--track); border-top:5px solid #fff; border-bottom:5px solid #fff; transform:rotate(-2deg);
+  }
+  .preview svg{ width:150px; height:auto; position:relative; z-index:1; filter:drop-shadow(0 6px 6px rgba(23,50,79,.25)); }
+  .preview .pname{
+    position:relative; z-index:1; margin-top:8px; background:#fff; border-radius:999px;
+    padding:5px 16px; font-weight:900; font-size:17px; box-shadow:0 3px 0 rgba(23,50,79,.18);
+    max-width:92%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .field{ margin-bottom:18px; }
+  .field > label, .field > .flabel{ display:block; font-weight:900; font-size:18px; margin-bottom:9px; }
+  .field .hint{ font-weight:600; color:var(--muted); font-size:14px; }
+  .text-input{
+    width:100%; font:inherit; font-size:19px; font-weight:700; color:var(--ink);
+    padding:12px 16px; border:3px solid var(--line); border-radius:16px; background:#fff; min-height:54px;
+  }
+  .text-input:focus{ border-color:var(--blue); outline:none; }
+  .row2{ display:grid; grid-template-columns:1fr 150px; gap:16px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:9px; }
+  .chip{
+    border:3px solid var(--line); background:#fff; color:var(--ink); font-weight:800; font-size:17px;
+    padding:9px 16px; border-radius:999px; min-height:48px;
+  }
+  .chip[aria-pressed="true"]{ background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 4px 0 #145a9e; }
+  .swatches{ display:flex; flex-wrap:wrap; gap:11px; }
+  .swatch{
+    width:58px; height:58px; min-height:58px; border-radius:18px; border:3px solid #fff;
+    box-shadow:0 0 0 2px var(--line), 0 4px 0 rgba(23,50,79,.18); position:relative; padding:0;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .swatch span{
+    font-size:11px; font-weight:900; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55);
+    padding-bottom:4px; line-height:1.15; text-align:center;
+  }
+  .swatch[aria-pressed="true"]{ box-shadow:0 0 0 4px var(--ink), 0 5px 0 rgba(23,50,79,.25); transform:translateY(-2px); }
+  .swatch:disabled{ cursor:not-allowed; filter:grayscale(.75); opacity:.55; }
+  .start-btn{
+    width:100%; border:none; border-radius:20px; padding:16px; font-size:25px; font-weight:900; color:#fff;
+    background:linear-gradient(180deg,#ff7a45,#e63946); box-shadow:0 7px 0 #a51f2d, 0 14px 24px rgba(230,57,70,.35);
+    letter-spacing:.06em;
+  }
+  .start-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #a51f2d; }
+  .howto{
+    margin-top:18px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+  }
+  .howto div{
+    background:rgba(255,255,255,.88); border-radius:18px; padding:14px 16px; box-shadow:0 4px 14px rgba(23,50,79,.10);
+  }
+  .howto b{ display:block; font-size:17px; margin-bottom:4px; }
+  .howto span{ color:#41617e; font-weight:600; line-height:1.55; font-size:15px; }
+  .howto .num{
+    display:inline-flex; width:28px; height:28px; border-radius:50%; background:var(--sun); color:var(--ink);
+    align-items:center; justify-content:center; font-weight:900; margin-right:7px; vertical-align:-6px;
+  }
+
+  /* ---------- HUD / map ---------- */
+  .hud{
+    display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px;
+    background:var(--paper); border:3px solid #fff; border-radius:22px; box-shadow:var(--shadow);
+    padding:12px 16px; margin-bottom:14px;
+  }
+  .hud .who{ display:flex; align-items:center; gap:11px; min-width:0; }
+  .hud .avatar{
+    width:52px; height:52px; border-radius:16px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:var(--jersey); color:#fff; font-weight:900; font-size:21px; border:3px solid #fff;
+    box-shadow:0 0 0 2px var(--line);
+  }
+  .hud .who b{ font-size:20px; display:block; line-height:1.2; }
+  .hud .who small{ color:var(--muted); font-weight:700; font-size:14px; }
+  .xpbox{ flex:1 1 200px; min-width:170px; }
+  .xpbox .xplabel{ display:flex; justify-content:space-between; font-weight:900; font-size:15px; margin-bottom:5px; }
+  .xpbar{ height:18px; background:#e4eef6; border-radius:999px; overflow:hidden; border:2px solid #fff; box-shadow:inset 0 2px 4px rgba(23,50,79,.15); }
+  .xpbar i{ display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#ffc531,#ff8a00); transition:width .6s ease; }
+  .badge-count{
+    font-weight:900; font-size:18px; background:#fff3cf; border:2px solid #ffd34d; color:#8a5b00;
+    border-radius:999px; padding:8px 16px; white-space:nowrap;
+  }
+  .hud-btn{
+    border:3px solid var(--line); background:#fff; border-radius:14px; font-weight:900; font-size:16px;
+    padding:9px 15px; color:var(--ink);
+  }
+  .hud-btn:active{ transform:translateY(2px); }
+  .jersey-pick{ display:flex; align-items:center; gap:7px; }
+  .jersey-pick small{ font-weight:900; color:var(--muted); }
+  .dot{
+    width:38px; height:38px; min-height:38px; border-radius:50%; border:3px solid #fff; padding:0;
+    box-shadow:0 0 0 2px var(--line);
+  }
+  .dot[aria-pressed="true"]{ box-shadow:0 0 0 3px var(--ink); }
+  .dot:disabled{ opacity:.35; filter:grayscale(.8); cursor:not-allowed; }
+
+  #gameScreen{ display:flex; flex-direction:column; height:calc(100dvh - 64px); min-height:500px; }
+  #gameScreen[hidden]{ display:none !important; }
+  .map-wrap{
+    position:relative; border-radius:24px; overflow:hidden; box-shadow:var(--shadow);
+    border:4px solid #fff; background:#69c24f; flex:1; min-height:380px;
+  }
+  #mapCanvas{ display:block; width:100%; height:100%; touch-action:none; cursor:pointer; }
+  .ref-dialog{
+    position:absolute; left:50%; bottom:16px; transform:translateX(-50%);
+    width:min(560px, calc(100% - 24px)); background:#fff; border:4px solid var(--ink);
+    border-radius:22px; box-shadow:0 14px 34px rgba(23,50,79,.4); padding:14px 18px 16px; z-index:5;
+  }
+  .ref-dialog .who-line{ display:flex; align-items:center; gap:10px; margin-bottom:5px; }
+  .ref-dialog .ref-badge{
+    background:var(--sun); color:var(--ink); font-weight:900; font-size:14px;
+    padding:4px 12px; border-radius:999px; white-space:nowrap;
+  }
+  .ref-dialog h3{ margin:0; font-size:23px; }
+  .ref-dialog p{ margin:4px 0 12px; font-weight:700; font-size:17px; line-height:1.6; color:#33536f; }
+  .ref-dialog .row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .ref-dialog .go{
+    flex:1; border:none; background:linear-gradient(180deg,#ff7a45,#e63946); color:#fff;
+    font-weight:900; font-size:21px; border-radius:16px; padding:14px 20px; min-height:60px;
+    box-shadow:0 5px 0 #a51f2d;
+  }
+  .ref-dialog .later{
+    border:3px solid var(--line); background:#fff; color:var(--ink); font-weight:900;
+    font-size:17px; border-radius:16px; padding:14px 18px; min-height:60px;
+  }
+  .choice-btn{
+    flex:1 1 42%; border:3px solid var(--line); background:#fff; color:var(--ink);
+    font-weight:900; font-size:clamp(18px,3.4vw,22px); border-radius:18px;
+    padding:16px 14px; min-height:70px; line-height:1.4;
+  }
+  .choice-btn:active{ transform:translateY(3px); border-color:var(--blue); background:#eaf6ff; }
+  .badge-modal-wall{ display:grid; grid-template-columns:repeat(4,1fr); gap:11px; margin:14px 0; }
+  @media (max-width:680px){ .badge-modal-wall{ grid-template-columns:repeat(2,1fr); } }
+  .hud .badge-count{ cursor:pointer; font:inherit; }
+  .map-tip{
+    position:absolute; top:10px; left:10px; background:rgba(23,50,79,.82); color:#fff; font-weight:700;
+    font-size:14px; padding:7px 13px; border-radius:999px; pointer-events:none; max-width:calc(100% - 20px);
+  }
+  .near-prompt{
+    position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+    display:flex; align-items:center; gap:12px; background:#fff; border-radius:999px;
+    padding:8px 8px 8px 18px; box-shadow:0 8px 22px rgba(23,50,79,.3); font-weight:900; font-size:17px;
+    white-space:nowrap; max-width:calc(100% - 16px);
+  }
+  .near-prompt button{
+    border:none; background:var(--red); color:#fff; font-weight:900; font-size:17px;
+    border-radius:999px; padding:10px 20px; box-shadow:0 4px 0 #a51f2d;
+  }
+  .joystick{
+    position:absolute; left:16px; bottom:16px; width:118px; height:118px; border-radius:50%;
+    background:rgba(255,255,255,.35); border:3px solid rgba(255,255,255,.85);
+    touch-action:none; display:none;
+  }
+  .joystick .knob{
+    position:absolute; left:50%; top:50%; width:54px; height:54px; border-radius:50%;
+    background:#fff; box-shadow:0 4px 10px rgba(23,50,79,.35); transform:translate(-50%,-50%);
+    display:flex; align-items:center; justify-content:center; font-weight:900; color:var(--blue); font-size:19px;
+    pointer-events:none;
+  }
+  @media (pointer:coarse){ .joystick{ display:block; } .ref-dialog{ bottom:150px; } }
+
+  .panel{
+    background:var(--paper); border:3px solid #fff; border-radius:22px; box-shadow:var(--shadow); padding:16px;
+  }
+  .panel h2{ margin:2px 0 4px; font-size:22px; }
+  .panel .sub{ margin:0 0 13px; color:var(--muted); font-weight:600; font-size:15px; line-height:1.5; }
+  .task-list{ display:flex; flex-direction:column; gap:10px; }
+  .task-card{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:#fff; border:3px solid var(--line); border-radius:18px; padding:11px 13px; color:var(--ink);
+  }
+  .task-card:hover{ border-color:#b9d9ee; }
+  .task-card:active{ transform:translateY(2px); }
+  .task-ico{
+    width:56px; height:56px; flex:none; border-radius:16px; color:#fff; font-weight:900;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05;
+    font-size:19px; box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);
+  }
+  .task-ico small{ font-size:11px; font-weight:800; opacity:.92; }
+  .task-meta{ flex:1; min-width:0; }
+  .task-meta b{ font-size:19px; display:block; }
+  .task-meta span{ color:var(--muted); font-weight:700; font-size:14px; display:block; line-height:1.45; }
+  .task-meta .stars{ color:#f2a007; font-size:16px; letter-spacing:2px; }
+  .task-go{
+    flex:none; background:var(--blue); color:#fff; font-weight:900; border-radius:12px;
+    padding:10px 14px; font-size:16px; box-shadow:0 4px 0 #145a9e;
+  }
+  .task-card.done .task-go{ background:var(--grass); box-shadow:0 4px 0 #357a2c; }
+
+  .below{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  .badge-wall{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .badge-slot{ text-align:center; padding:12px 6px 10px; border-radius:18px; background:#f2f8fc; border:2px dashed #cfe3f0; }
+  .badge-slot .medal{
+    width:66px; height:66px; margin:0 auto 7px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:19px; color:#fff;
+    background:#c3d3df; box-shadow:inset 0 -6px 0 rgba(0,0,0,.16);
+  }
+  .badge-slot.got{ background:#fff7dd; border:2px solid #ffd34d; }
+  .badge-slot.got .medal{ background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b301 70%); color:#7a5200; }
+  .badge-slot b{ display:block; font-size:16px; }
+  .badge-slot span{ font-size:13px; font-weight:700; color:var(--muted); }
+  .records{ width:100%; border-collapse:collapse; font-size:16px; }
+  .records th, .records td{ padding:9px 8px; text-align:left; border-bottom:2px solid #eef4f9; }
+  .records th{ color:var(--muted); font-size:14px; }
+  .records td.best{ font-weight:900; }
+  .records .rstars{ color:#f2a007; letter-spacing:2px; white-space:nowrap; }
+
+  /* ---------- modal / game ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:50; background:rgba(16,38,60,.62);
+    display:flex; align-items:flex-start; justify-content:center; overflow-y:auto;
+    padding:16px 12px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .modal{
+    background:var(--paper); border-radius:26px; border:4px solid #fff; box-shadow:0 24px 60px rgba(0,0,0,.35);
+    width:min(980px,100%); padding:18px; margin:auto 0;
+  }
+  .modal-head{ display:flex; align-items:center; gap:13px; margin-bottom:8px; }
+  .modal-head .task-ico{ width:60px; height:60px; font-size:21px; }
+  .modal-head h2{ margin:0; font-size:clamp(24px,4.5vw,32px); line-height:1.15; }
+  .modal-head p{ margin:3px 0 0; color:var(--muted); font-weight:700; font-size:15px; }
+  .close-btn{
+    margin-left:auto; flex:none; width:50px; height:50px; min-height:50px; border-radius:50%;
+    border:3px solid var(--line); background:#fff; font-size:21px; font-weight:900; color:var(--ink);
+  }
+  .rules{
+    background:#eaf6ff; border:2px solid #c8e6fb; border-radius:16px; padding:11px 16px;
+    font-weight:700; font-size:16.5px; line-height:1.65; margin-bottom:12px;
+  }
+  .rules b{ color:var(--blue); }
+  .game-frame{ border-radius:18px; overflow:hidden; border:3px solid #fff; box-shadow:0 6px 18px rgba(23,50,79,.2); background:#aee6ff; }
+  #gameCanvas{ display:block; width:100%; height:auto; touch-action:none; }
+  .game-status{
+    min-height:34px; display:flex; align-items:center; justify-content:center; text-align:center;
+    font-weight:900; font-size:clamp(17px,3.4vw,21px); padding:8px 6px 2px; line-height:1.4;
+  }
+  .controls{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; padding:8px 0 4px; }
+  .big-btn{
+    border:none; border-radius:20px; color:#fff; font-weight:900; font-size:clamp(19px,3.6vw,24px);
+    padding:16px 30px; min-height:70px; min-width:min(240px,80vw);
+    background:linear-gradient(180deg,#ff7a45,#e63946); box-shadow:0 6px 0 #a51f2d;
+    touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .big-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #a51f2d; }
+  .foot-btn{
+    flex:1 1 150px; max-width:300px; border:none; border-radius:20px; color:#fff; font-weight:900;
+    font-size:clamp(20px,4vw,26px); padding:18px 12px; min-height:82px;
+    touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .foot-btn small{ display:block; font-size:14px; font-weight:800; opacity:.9; margin-top:3px; }
+  .foot-left{ background:linear-gradient(180deg,#2f9df4,#1d7fe0); box-shadow:0 6px 0 #145a9e; }
+  .foot-right{ background:linear-gradient(180deg,#ff9f2e,#f2760a); box-shadow:0 6px 0 #b35406; }
+  .foot-btn:active, .foot-btn.pressed{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.3); filter:brightness(1.12); }
+  .charge-btn{ background:linear-gradient(180deg,#8b5cf6,#6d28d9); box-shadow:0 6px 0 #4c1d95; }
+  .result{
+    text-align:center; background:#fff7dd; border:3px solid #ffd34d; border-radius:20px;
+    padding:16px 14px 18px; margin-top:10px;
+  }
+  .result .rstars-big{ font-size:44px; letter-spacing:8px; color:#f2a007; line-height:1.1; text-shadow:0 2px 0 #fff; }
+  .result .score{ font-size:clamp(26px,5vw,36px); font-weight:900; margin:4px 0; }
+  .result p{ margin:4px 0; font-weight:800; font-size:17px; color:#5c4a12; line-height:1.6; }
+  .result .btns{ display:flex; gap:11px; justify-content:center; flex-wrap:wrap; margin-top:13px; }
+  .btn{
+    border:none; border-radius:16px; font-weight:900; font-size:18px; padding:13px 24px; min-height:56px; color:#fff;
+  }
+  .btn-red{ background:var(--red); box-shadow:0 5px 0 #a51f2d; }
+  .btn-blue{ background:var(--blue); box-shadow:0 5px 0 #145a9e; }
+  .btn-green{ background:var(--grass); box-shadow:0 5px 0 #357a2c; }
+  .btn-ghost{ background:#fff; color:var(--ink); border:3px solid var(--line); box-shadow:none; }
+  .btn:active{ transform:translateY(3px); }
+
+  .celebrate{ text-align:center; position:relative; overflow:hidden; }
+  .celebrate .trophy{ width:130px; height:auto; margin:6px auto 2px; display:block; }
+  .celebrate h2{ font-size:clamp(28px,6vw,40px); margin:8px 0 6px; }
+  .celebrate p{ font-weight:700; font-size:18px; line-height:1.7; color:#41617e; margin:6px auto; max-width:560px; }
+  .celebrate .all-badges{ display:flex; justify-content:center; gap:9px; flex-wrap:wrap; margin:14px 0; }
+  .celebrate .all-badges .medal{
+    width:62px; height:62px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:17px; color:#7a5200;
+    background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b301 70%); box-shadow:inset 0 -6px 0 rgba(0,0,0,.15);
+  }
+  .confetti{ position:absolute; top:-14px; width:10px; height:16px; border-radius:3px; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(720px) rotate(680deg); opacity:.15; } }
+  @media (prefers-reduced-motion:reduce){ .confetti{ display:none; } .xpbar i{ transition:none; } }
+
+  .toast{
+    position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top,0px)); transform:translate(-50%,-90px);
+    z-index:80; background:var(--ink); color:#fff; font-weight:900; font-size:17px;
+    padding:13px 24px; border-radius:999px; box-shadow:0 12px 30px rgba(0,0,0,.35);
+    transition:transform .35s ease; width:max-content; max-width:min(92vw,560px); text-align:center; line-height:1.45;
+  }
+  .toast.show{ transform:translate(-50%,0); }
+  .confirm-box{ text-align:center; max-width:460px; }
+  .confirm-box h2{ margin:6px 0; font-size:26px; }
+  .confirm-box p{ font-weight:700; color:#41617e; line-height:1.65; font-size:17px; }
+  .confirm-box .btns{ display:flex; gap:11px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+
+  @media (max-width:900px){
+    .layout{ grid-template-columns:1fr; }
+    .below{ grid-template-columns:1fr; }
+  }
+  @media (max-width:680px){
+    main{ padding:12px 10px 36px; }
+    .setup-card{ grid-template-columns:1fr; padding:16px; gap:16px; }
+    .preview{ min-height:230px; }
+    .preview svg{ width:118px; }
+    .row2{ grid-template-columns:1fr 118px; }
+    .howto{ grid-template-columns:1fr; }
+    .badge-wall{ grid-template-columns:repeat(2,1fr); }
+    .modal{ padding:13px; border-radius:20px; }
+    .hud{ padding:11px 12px; }
+    .map-tip{ font-size:12px; padding:5px 10px; }
+    .joystick{ width:92px; height:92px; left:10px; bottom:10px; }
+    .joystick .knob{ width:44px; height:44px; font-size:16px; }
+    .ref-dialog{ bottom:118px; padding:12px 14px 14px; } .ref-dialog h3{ font-size:20px; }
+  }
+
+  /* ---------- 全螢幕 / 橫幅 ---------- */
+  .map-tip{ max-width:calc(100% - 176px); }
+  .fs-btn{
+    position:absolute; top:10px; right:10px; z-index:7;
+    display:inline-flex; align-items:center; gap:8px;
+    border:3px solid #fff; border-radius:999px; color:#fff;
+    background:linear-gradient(180deg,#ff7a45,#e63946);
+    font-weight:900; font-size:16px; padding:10px 16px; min-height:48px;
+    box-shadow:0 5px 0 #a51f2d, 0 10px 22px rgba(23,50,79,.35);
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  .fs-btn svg{ width:20px; height:20px; flex:none; }
+  .fs-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #a51f2d, 0 6px 14px rgba(23,50,79,.3); }
+  .rotate-hint{
+    display:none; background:#fff3cf; border:2px solid #ffd34d; color:#7a5200;
+    font-weight:800; font-size:15px; line-height:1.5; text-align:center;
+    padding:8px 12px; border-radius:14px; margin-bottom:10px;
+  }
+  @media (orientation:portrait) and (pointer:coarse) and (max-width:900px){
+    .rotate-hint{ display:block; }
+  }
+
+  /* 橫放（手機橫握 / 小視窗橫幅）：地圖盡量佔滿，HUD 精簡成一列 */
+  @media (orientation:landscape) and (max-height:620px){
+    main{ max-width:none; padding:8px 10px 10px; }
+    #gameScreen{ height:calc(100dvh - 18px); min-height:0; }
+    .hud{ flex-wrap:nowrap; gap:8px; padding:7px 10px; margin-bottom:8px; border-radius:16px; }
+    .hud .who{ gap:8px; flex:none; }
+    .hud .avatar{ width:38px; height:38px; font-size:16px; border-radius:11px; }
+    .hud .who b{ font-size:16px; white-space:nowrap; }
+    .hud .who small{ display:none; }
+    .xpbox{ flex:1 1 110px; min-width:84px; }
+    .xpbox .xplabel{ font-size:12px; margin-bottom:3px; white-space:nowrap; }
+    .xpbox .xplabel span:last-child{ display:none; }
+    .xpbar{ height:12px; }
+    .badge-count{ font-size:15px; padding:6px 11px; flex:none; }
+    .jersey-pick{ display:none; }
+    .hud-btn{ font-size:14px; padding:7px 10px; border-radius:11px; min-height:40px; white-space:nowrap; flex:none; }
+    .rotate-hint{ display:none !important; }
+    .map-wrap{ border-radius:18px; min-height:0; }
+    .map-tip{ display:none; }
+    .fs-btn{ top:8px; right:8px; padding:8px 13px; font-size:15px; min-height:44px; }
+    .joystick{
+      width:104px; height:104px;
+      left:max(14px, env(safe-area-inset-left,0px));
+      bottom:max(14px, env(safe-area-inset-bottom,0px));
+    }
+    .joystick .knob{ width:50px; height:50px; font-size:18px; }
+    .ref-dialog{
+      bottom:12px; width:min(540px, calc(100% - 292px));
+      padding:10px 14px 12px; border-radius:18px;
+    }
+    .ref-dialog h3{ font-size:19px; }
+    .ref-dialog p{ font-size:15px; line-height:1.5; margin:2px 0 9px; }
+    .ref-dialog .go{ font-size:18px; padding:10px 16px; min-height:48px; }
+    .ref-dialog .later{ font-size:15px; padding:10px 14px; min-height:48px; }
+  }
+
+  /* 橫幅挑戰畫面：左欄說明與按鈕、右欄遊戲畫面，置中不溢出 */
+  @media (orientation:landscape) and (max-height:820px){
+    .overlay{ padding:10px; }
+    #taskOverlay .modal{
+      display:grid; width:min(1060px,100%); padding:12px 14px; column-gap:14px;
+      grid-template-columns:minmax(250px,340px) minmax(0,1fr);
+      grid-template-areas:"head frame" "rules frame" "status frame" "controls frame" "result result";
+      align-content:center;
+    }
+    #taskOverlay .modal-head{ grid-area:head; margin-bottom:6px; gap:10px; }
+    #taskOverlay .modal-head .task-ico{ width:44px; height:44px; font-size:16px; border-radius:13px; }
+    #taskOverlay .modal-head h2{ font-size:22px; }
+    #taskOverlay .modal-head p{ font-size:13px; }
+    #taskOverlay .close-btn{ width:44px; height:44px; min-height:44px; font-size:18px; }
+    #taskOverlay .rules{ grid-area:rules; font-size:14px; line-height:1.55; padding:8px 11px; margin-bottom:6px; }
+    #taskOverlay .game-frame{ grid-area:frame; align-self:center; min-width:0; }
+    #taskOverlay .game-status{ grid-area:status; min-height:28px; font-size:16px; padding:4px 2px; }
+    #taskOverlay .controls{ grid-area:controls; padding:4px 0 2px; gap:9px; }
+    #taskOverlay .big-btn{ flex:1 1 120px; min-width:0; min-height:54px; padding:11px 16px; font-size:20px; }
+    #taskOverlay .foot-btn{ flex:1 1 84px; max-width:none; min-height:62px; padding:11px 8px; font-size:21px; }
+    #taskOverlay .choice-btn{ flex:1 1 42%; min-height:54px; padding:10px; font-size:18px; }
+    #taskOverlay .result{ grid-area:result; padding:10px 12px 12px; margin-top:8px; }
+    #taskOverlay .result .rstars-big{ font-size:28px; letter-spacing:5px; }
+    #taskOverlay .result .score{ font-size:25px; margin:2px 0; }
+    #taskOverlay .result p{ font-size:15px; }
+    #taskOverlay .result .btns{ margin-top:8px; }
+    #taskOverlay .result .btn{ min-height:46px; padding:9px 18px; font-size:16px; }
+    #badgeOverlay .modal{ width:min(900px,100%); padding:14px; }
+    .badge-modal-wall{ gap:8px; margin:8px 0; }
+    .badge-slot{ padding:7px 4px 6px; }
+    .badge-slot .medal{ width:46px; height:46px; font-size:15px; margin-bottom:4px; }
+    .records{ font-size:14px; }
+    .records th, .records td{ padding:5px 8px; }
+    .celebrate .trophy{ width:82px; }
+    .celebrate h2{ font-size:27px; margin:4px 0; }
+    .celebrate p{ font-size:16px; line-height:1.55; }
+    .celebrate .all-badges{ margin:8px 0; gap:6px; }
+    .celebrate .all-badges .medal{ width:46px; height:46px; font-size:14px; }
+  }
+
+  /* 真全螢幕與放大模式（不支援 Fullscreen API 時的備援）：操場佔滿整個畫面 */
+  body.fs-mode main{ max-width:none; padding:0; }
+  body.fs-mode #gameScreen{ height:100dvh; min-height:0; padding:10px; }
+  body.fs-mode .setup-wrap{ padding:18px 16px 42px; }
+  body.fs-pseudo main{
+    position:fixed; inset:0; z-index:40; overflow-y:auto;
+    background:
+      radial-gradient(560px 300px at 12% -60px, rgba(255,197,49,.55), transparent 65%),
+      linear-gradient(180deg,#8fd8ff 0,#c9f0ff 300px,#e8fbff 520px,#dff5d8 100%);
+  }
+  body.fs-pseudo #gameScreen{ height:100dvh; }
+  /* 全螢幕/放大時地圖要能縮到剩餘高度，不要被 min-height 撐出捲軸造成版面抖動 */
+  body.fs-mode .map-wrap{ min-height:0; }
+  body.fs-pseudo main:has(#gameScreen:not([hidden])){ overflow:hidden; }
+  @media (orientation:landscape) and (max-height:620px){
+    body.fs-mode #gameScreen{ padding:8px; }
+    body.fs-mode .hud{ margin-bottom:8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===== 角色設定 ===== -->
+  <section id="setupScreen" class="setup-wrap">
+    <div class="hero">
+      <span class="school">龍 安 國 小</span>
+      <h1>運動<span class="hl">大冒險</span></h1>
+      <p>整個運動場都是你的冒險地圖：跑道、桌球室、羽球室、游泳池、足球場……走到裁判身邊就能挑戰，16 個項目集滿 16 枚徽章，升級還能解鎖新球衣顏色！</p>
+    </div>
+
+    <div class="setup-card">
+      <div class="preview" aria-hidden="true">
+        <svg viewBox="0 0 160 190" role="img" aria-label="小選手">
+          <ellipse cx="80" cy="180" rx="42" ry="8" fill="rgba(23,50,79,.22)"/>
+          <path d="M62 118 L46 156 L60 162 L74 128 Z" fill="#f2b183"/>
+          <path d="M98 118 L118 148 L132 140 L104 112 Z" fill="#f2b183"/>
+          <path d="M40 154 h26 l4 12 h-34 Z" fill="#ffffff"/>
+          <path d="M112 138 l24-8 6 11-26 10Z" fill="#ffffff"/>
+          <path d="M58 104 h44 l6 26 H52Z" fill="#17324f"/>
+          <path id="jerseyBody" d="M54 52 q26-12 52 0 l8 56 H46Z" fill="#e63946"/>
+          <rect x="46" y="82" width="68" height="9" fill="#ffffff" opacity=".85"/>
+          <text x="80" y="78" text-anchor="middle" font-size="24" font-weight="900" fill="#ffffff">龍</text>
+          <path d="M56 56 L28 84 L40 96 L60 74Z" fill="#f2b183"/>
+          <path d="M104 56 L134 40 L142 54 L108 74Z" fill="#f2b183"/>
+          <circle cx="80" cy="34" r="25" fill="#f7c59b"/>
+          <path d="M55 32 a25 25 0 0 1 50 0 l0-6 a25 20 0 0 0-50 0Z" fill="#3a2a20"/>
+          <path d="M53 30 q27-16 54 0 l0-8 q-27-14-54 0Z" fill="#ffc531"/>
+          <circle cx="71" cy="36" r="3.2" fill="#17324f"/>
+          <circle cx="89" cy="36" r="3.2" fill="#17324f"/>
+          <path d="M72 46 q8 7 16 0" stroke="#17324f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="62" cy="44" r="4.5" fill="#ff9d9d" opacity=".8"/>
+          <circle cx="98" cy="44" r="4.5" fill="#ff9d9d" opacity=".8"/>
+        </svg>
+        <div class="pname" id="previewName">小選手</div>
+      </div>
+
+      <div>
+        <div class="row2">
+          <div class="field">
+            <label for="nickname">你的暱稱 <span class="hint">（可以不填）</span></label>
+            <input class="text-input" id="nickname" type="text" maxlength="8" placeholder="例如：小飛毛腿" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="seat">座號 <span class="hint">（可不填）</span></label>
+            <input class="text-input" id="seat" type="number" min="1" max="60" inputmode="numeric" placeholder="—">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="flabel">選球衣顏色 <span class="hint">升級可以解鎖更多顏色</span></span>
+          <div class="swatches" id="swatches"></div>
+        </div>
+
+        <div class="field">
+          <span class="flabel">你是幾年級？</span>
+          <div class="chips" id="gradeChips"></div>
+        </div>
+
+        <button class="start-btn" id="startBtn" type="button">開始冒險，出發！</button>
+      </div>
+    </div>
+
+    <div class="howto">
+      <div><b><span class="num">1</span>在運動場上走走</b><span>電腦用方向鍵或 WASD，手機用左下角搖桿，也可以點地圖上的地方走過去，鏡頭會跟著你。手機橫放並按地圖右上角「全螢幕」，畫面更大。</span></div>
+      <div><b><span class="num">2</span>找裁判挑戰</b><span>每個場地旁都站著一位裁判，走近他就會跳出對話框，按「開始挑戰」進入比賽。司令台旁還有小博士的規則問答！</span></div>
+      <div><b><span class="num">3</span>收集徽章升級</b><span>每個任務完成得 1 枚徽章和經驗值，成績越好星星越多，還能重玩刷紀錄。</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 操場 ===== -->
+  <section id="gameScreen" hidden>
+    <div class="hud">
+      <div class="who">
+        <div class="avatar" id="hudAvatar">龍</div>
+        <div><b id="hudName">小選手</b><small id="hudMeta">三年級</small></div>
+      </div>
+      <div class="xpbox">
+        <div class="xplabel"><span id="hudLevel">Lv.1 新手選手</span><span id="hudXp">0 經驗值</span></div>
+        <div class="xpbar"><i id="xpFill"></i></div>
+      </div>
+      <button class="badge-count" id="hudBadges" type="button" title="看徽章牆和最佳成績">徽章 0 / 16</button>
+      <div class="jersey-pick"><small>球衣</small><span id="jerseyDots" style="display:flex;gap:7px"></span></div>
+      <button class="hud-btn" id="soundBtn" type="button">音效：開</button>
+      <button class="hud-btn" id="editBtn" type="button">換造型</button>
+      <button class="hud-btn" id="restartBtn" type="button">重新開始</button>
+    </div>
+
+    <div class="rotate-hint" id="rotateHint">橫放手機＋全螢幕，畫面更大、更好走！</div>
+
+    <div class="map-wrap" id="mapWrap">
+      <canvas id="mapCanvas" aria-label="龍安國小運動場地圖：跑道、桌球室、羽球室、游泳池、足球場等場館，每個場地旁站著一位裁判"></canvas>
+      <div class="map-tip" id="mapTip">方向鍵 / WASD 或搖桿移動，走近裁判就能挑戰</div>
+      <button class="fs-btn" id="fullscreenBtn" type="button" aria-pressed="false" aria-label="進入全螢幕，橫幅顯示">
+        <svg id="fullscreenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span id="fullscreenLabel">全螢幕</span>
+      </button>
+      <div class="joystick" id="joystick" aria-hidden="true"><div class="knob" id="joyKnob">移</div></div>
+      <div class="ref-dialog" id="refDialog" hidden role="dialog" aria-labelledby="refName">
+        <div class="who-line"><span class="ref-badge" id="refBadge">裁判</span><h3 id="refName"></h3></div>
+        <p id="refLine"></p>
+        <div class="row">
+          <button class="go" type="button" id="refGo">開始挑戰</button>
+          <button class="later" type="button" id="refLater">等一下再來</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== 徽章牆 ===== -->
+<div class="overlay" id="badgeOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="badgeTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="badgeTitle">徽章牆</h2>
+        <p id="recordSub">集滿 16 枚徽章，就是龍安運動小冠軍！</p>
+      </div>
+      <button class="close-btn" id="badgeClose" type="button" aria-label="回到運動場">✕</button>
+    </div>
+    <div class="badge-modal-wall" id="badgeWall"></div>
+    <h2 style="font-size:22px;margin:8px 0 4px">我的最佳成績</h2>
+    <table class="records">
+      <thead><tr><th>挑戰</th><th>最佳成績</th><th>星星</th></tr></thead>
+      <tbody id="recordBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 任務遊戲 ===== -->
+<div class="overlay" id="taskOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskTitle">
+    <div class="modal-head">
+      <div class="task-ico" id="taskIco"></div>
+      <div>
+        <h2 id="taskTitle">任務</h2>
+        <p id="taskBest"></p>
+      </div>
+      <button class="close-btn" id="taskClose" type="button" aria-label="回到操場">✕</button>
+    </div>
+    <div class="rules" id="taskRules"></div>
+    <div class="game-frame"><canvas id="gameCanvas" width="960" height="540" aria-label="任務遊戲畫面"></canvas></div>
+    <div class="game-status" id="gameStatus" aria-live="polite"></div>
+    <div class="controls" id="gameControls"></div>
+    <div class="result" id="resultBox" hidden>
+      <div class="rstars-big" id="resultStars">★★★</div>
+      <div class="score" id="resultScore"></div>
+      <p id="resultText"></p>
+      <div class="btns">
+        <button class="btn btn-red" id="againBtn" type="button">再玩一次</button>
+        <button class="btn btn-blue" id="nextBtn" type="button">下一個任務</button>
+        <button class="btn btn-green" id="backBtn" type="button">回操場</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 完成慶祝 ===== -->
+<div class="overlay" id="celebrateOverlay" hidden>
+  <div class="modal celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <svg class="trophy" viewBox="0 0 140 150" aria-hidden="true">
+      <path d="M35 15 h70 v38 a35 35 0 0 1-70 0Z" fill="#f5b301"/>
+      <path d="M35 22 H14 a20 20 0 0 0 24 26" fill="none" stroke="#f5b301" stroke-width="10"/>
+      <path d="M105 22 h21 a20 20 0 0 1-24 26" fill="none" stroke="#f5b301" stroke-width="10"/>
+      <path d="M70 38 l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#fff3cf"/>
+      <rect x="62" y="88" width="16" height="22" fill="#d99a06"/>
+      <rect x="42" y="110" width="56" height="14" rx="4" fill="#17324f"/>
+      <text x="70" y="121" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">龍安冠軍</text>
+    </svg>
+    <h2 id="celebrateTitle">太厲害了，16 枚徽章全收集！</h2>
+    <p id="celebrateText"></p>
+    <div class="all-badges" id="celebrateBadges"></div>
+    <div class="btns" style="display:flex;gap:11px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-red" id="keepPlayingBtn" type="button">繼續刷更好成績</button>
+      <button class="btn btn-ghost" id="celebrateRestartBtn" type="button">重新開始冒險</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 重新開始確認 ===== -->
+<div class="overlay" id="confirmOverlay" hidden>
+  <div class="modal confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">要重新開始嗎？</h2>
+    <p>徽章、經驗值和最佳成績都會清除，回到角色設定重新出發。</p>
+    <div class="btns">
+      <button class="btn btn-red" id="confirmYes" type="button">好，重新開始</button>
+      <button class="btn btn-ghost" id="confirmNo" type="button">先不要</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function fmt(n,d){ return n.toFixed(d==null?2:d); }
+
+/* ---------------- 資料 ---------------- */
+var COLORS = [
+  {name:"熱情紅", value:"#e63946", unlock:1},
+  {name:"天空藍", value:"#1d7fe0", unlock:1},
+  {name:"陽光黃", value:"#f4a900", unlock:1},
+  {name:"草地綠", value:"#2a9d4a", unlock:1},
+  {name:"葡萄紫", value:"#7b2dbe", unlock:2},
+  {name:"櫻花粉", value:"#ef5da8", unlock:3},
+  {name:"冠軍金", value:"#d99a06", unlock:4}
+];
+var GRADES = ["一年級","二年級","三年級","四年級","五年級","六年級","幼兒園","特教班","老師組"];
+var LEVELS = [
+  {xp:0,   title:"新手選手"},
+  {xp:80,  title:"飛毛腿"},
+  {xp:200, title:"運動好手"},
+  {xp:360, title:"龍安之星"},
+  {xp:560, title:"傳說冠軍"}
+];
+
+/* 地圖世界大小 1920 x 1240，mapX/mapY 是裁判站的位置 */
+var TASKS = [
+  { id:"sprint60", name:"60公尺", sub:"短跑衝刺", ico:"60", icoSub:"公尺", color:"#e63946",
+    mapX:430, mapY:1005, unit:"秒", dec:2, better:"low", starAt:[8.5,11],
+    ref:"60公尺裁判", line:"小選手，60公尺是比誰衝得快！左右腳輪流快速點，衝到終點吧！",
+    rules:"<b>玩法：</b>倒數結束後，左右腳輪流快速點按鈕衝刺（電腦可按 ← → 或 A、D）。同一隻腳連點不會加速，要左右左右換腳跑喔！",
+    starHint:"8.50 秒內 3 星" },
+  { id:"sprint100", name:"100公尺", sub:"起跑反應＋衝刺", ico:"100", icoSub:"公尺", color:"#1d7fe0",
+    mapX:980, mapY:1035, unit:"秒", dec:2, better:"low", starAt:[13,16.5],
+    ref:"100公尺裁判", line:"100公尺不只要跑得快，起跑反應也要快。聽好訊號，不要搶跑喔！",
+    rules:"<b>玩法：</b>聽到「預備」後專心等起跑訊號，看到綠燈「跑！」才可以出發，搶跑要重來。出發後左右腳輪流快速點按鈕衝刺到終點。",
+    starHint:"13.00 秒內 3 星" },
+  { id:"relay", name:"大隊接力", sub:"四棒交棒接力", ico:"接力", icoSub:"四棒", color:"#f2760a",
+    mapX:1325, mapY:720, unit:"秒", dec:2, better:"low", starAt:[50,52.5],
+    ref:"大隊接力裁判", line:"大隊接力最重要的是交棒！在接力區裡把棒子穩穩交給隊友，全隊一起衝向終點！",
+    rules:"<b>玩法：</b>隊友跑進黃色接力區時，按「交棒！」把棒子交給下一棒。越靠近綠色完美區，交棒越順、成績越好。連續完成四棒！（電腦可按空白鍵）",
+    starHint:"50.00 秒內 3 星" },
+  { id:"longjump", name:"跳遠", sub:"助跑起跳飛進沙坑", ico:"跳遠", icoSub:"沙坑", color:"#2a9d4a",
+    mapX:1115, mapY:815, unit:"公尺", dec:2, better:"high", starAt:[3.2,2.4],
+    ref:"跳遠裁判", line:"沙坑在這裡！助跑加速，在起跳板前用力一跳，飛進沙坑越遠越好！",
+    rules:"<b>玩法：</b>左右腳輪流點按鈕助跑加速，跑到起跳板前按「起跳！」，再按一次「定角度」決定飛出去的角度。踩過紅線就是犯規，要重跳喔！",
+    starHint:"3.20 公尺以上 3 星" },
+  { id:"highjump", name:"跳高", sub:"助跑起跳越過橫竿", ico:"跳高", icoSub:"過竿", color:"#e84393",
+    mapX:345, mapY:645, unit:"公尺", dec:2, better:"high", starAt:[1.2,1.0],
+    ref:"跳高裁判", line:"橫竿架好了！助跑、起跳，身體越過橫竿的時候記得收腹挺身，不要碰掉竿子喔！",
+    rules:"<b>玩法：</b>左右腳輪流點按鈕助跑加速，跑到起跳區按「起跳！」。飛到橫竿上方時，再按一次「收腹過竿！」，時機越準、跳得越高。跑過頭踩線就犯規！",
+    starHint:"1.20 公尺以上 3 星" },
+  { id:"shotput", name:"鉛球", sub:"推球進扇形區", ico:"鉛球", icoSub:"推遠", color:"#0e9594",
+    mapX:445, mapY:875, unit:"公尺", dec:2, better:"high", starAt:[8.5,6],
+    ref:"鉛球裁判", line:"鉛球要用「推」的，不是丟的！把球推得又遠又準，落在扇形區裡才算喔！",
+    rules:"<b>玩法：</b>按住「蓄力」累積力量，放開後方向針會左右擺動，在扇形區中間按「推球！」。球落在扇形區外就犯規，要重推喔！",
+    starHint:"8.50 公尺以上 3 星" },
+  { id:"softball", name:"壘球擲遠", sub:"蓄力把球丟遠遠", ico:"壘球", icoSub:"擲遠", color:"#7b2dbe",
+    mapX:1115, mapY:535, unit:"公尺", dec:2, better:"high", starAt:[28,18],
+    ref:"壘球擲遠裁判", line:"來試試你的臂力！蓄滿力量，用最好的角度把壘球丟到最遠的地方！",
+    rules:"<b>玩法：</b>按住「蓄力」按鈕不要放，力量條越滿丟得越遠，放開後再按一次「出手！」定角度，42 度左右飛最遠。",
+    starHint:"28.00 公尺以上 3 星" },
+  { id:"quiz", name:"運動規則", sub:"小博士問答挑戰", ico:"博士", icoSub:"問答", color:"#b8860b",
+    mapX:760, mapY:475, unit:"題", dec:0, better:"high", starAt:[7,5], doctor:true,
+    ref:"小博士", line:"你好，我是小博士！運動不只要會玩，還要懂規則。來回答 8 個問題，看看你是不是運動小達人！",
+    rules:"<b>玩法：</b>一共 8 題運動規則選擇題，點你認為正確的答案。答對越多題星星越多，答錯也會告訴你正確觀念喔！",
+    starHint:"答對 7 題以上 3 星" },
+  { id:"jumprope", name:"跳繩", sub:"跟著節奏跳跳跳", ico:"跳繩", icoSub:"節奏", color:"#ff6b9d",
+    mapX:1560, mapY:960, unit:"下", dec:0, better:"high", starAt:[25,15],
+    ref:"跳繩裁判", line:"繩子甩起來囉！看準繩子到腳下的時機跳起來，連續跳越多下越厲害！",
+    rules:"<b>玩法：</b>繩子會一圈一圈甩，繩子快到腳下、進入綠色區時按「跳！」（或空白鍵、點畫面）。時機不對或沒跳就會絆到，絆到 3 次結束。跳得越多，繩子甩得越快！",
+    starHint:"25 下以上 3 星" },
+  { id:"basketball", name:"投籃", sub:"投進籃框得高分", ico:"投籃", icoSub:"籃球", color:"#e67e22",
+    mapX:1665, mapY:555, unit:"分", dec:0, better:"high", starAt:[14,9],
+    ref:"投籃裁判", line:"籃球場到了！一共 8 顆球，力量和角度都抓好，空心進球有 3 分喔！",
+    rules:"<b>玩法：</b>一共投 8 顆球。按住「蓄力」累積力量，放開後角度針會擺動，在綠色區附近按「投籃！」。進球 2 分，完美空心 3 分。",
+    starHint:"14 分以上 3 星" },
+  { id:"frisbee", name:"飛盤擲準", sub:"擲向目標圈中心", ico:"飛盤", icoSub:"擲準", color:"#16a085",
+    mapX:1770, mapY:960, unit:"分", dec:0, better:"high", starAt:[32,20],
+    ref:"飛盤裁判", line:"飛盤擲準比的是準度！瞄準目標圈，越接近中心分數越高，一共擲 5 次！",
+    rules:"<b>玩法：</b>一共擲 5 次。先按「定方向」停住左右擺動的瞄準線，再按「定力道」停住力道條。飛盤落在目標圈越中心，分數越高（最高 10 分）。",
+    starHint:"32 分以上 3 星" },
+  { id:"badminton", name:"羽球", sub:"來回擊球不斷線", ico:"羽球", icoSub:"對打", color:"#2980b9",
+    mapX:650, mapY:340, unit:"拍", dec:0, better:"high", starAt:[15,9],
+    ref:"羽球裁判", line:"羽球室在這裡！對手把球打過來時，看準時機揮拍打回去，連續越多拍越厲害！",
+    rules:"<b>玩法：</b>羽毛球飛過來進入綠色擊球區時，按「揮拍！」（或空白鍵、點畫面）把球打回去。太早揮會揮空，球落地就少一條命，一共 3 條命。回合越多球飛越快！",
+    starHint:"15 拍以上 3 星" },
+  { id:"tabletennis", name:"桌球", sub:"左右移動接球", ico:"桌球", icoSub:"接球", color:"#c0392b",
+    mapX:250, mapY:340, unit:"球", dec:0, better:"high", starAt:[15,9],
+    ref:"桌球裁判", line:"桌球室到了！左右移動你的球拍，球進到擊球區時把球打回去，不要讓球掉下去！",
+    rules:"<b>玩法：</b>按住左、右按鈕（或 ← → 鍵）移動球拍，球飛進綠色擊球區時按「擊球！」。球拍要對準球的位置才打得回去，一共 3 條命。",
+    starHint:"15 球以上 3 星" },
+  { id:"baseball", name:"棒球打擊", sub:"抓時機揮棒打擊", ico:"棒球", icoSub:"打擊", color:"#2c3e50",
+    mapX:1610, mapY:340, unit:"分", dec:0, better:"high", starAt:[18,10],
+    ref:"棒球裁判", line:"投手準備投球了！一共 8 顆球，看準球進到打擊圈的時機揮棒，打出全壘打吧！",
+    rules:"<b>玩法：</b>一共打 8 顆球。球飛過來時，圓圈縮到和目標圈重疊的瞬間按「揮棒！」（或空白鍵、點畫面）。時機完美是全壘打 4 分，安打 2 分，界外球 1 分。",
+    starHint:"18 分以上 3 星" },
+  { id:"swimming", name:"游泳", sub:"左右划手游完 25 公尺", ico:"游泳", icoSub:"25m", color:"#0097c7",
+    mapX:1100, mapY:340, unit:"秒", dec:2, better:"low", starAt:[18,25],
+    ref:"游泳裁判", line:"游泳池水很清涼！左右手輪流划水前進，游完 25 公尺，記得適時換氣喔！",
+    rules:"<b>玩法：</b>左右手輪流點按鈕划水前進（← → 或 A、D），游完 25 公尺計時。換氣條跑到綠色區時按「換氣」可以加速，太早或太晚換氣會慢下來。",
+    starHint:"18.00 秒內 3 星" },
+  { id:"soccer", name:"足球踢球", sub:"射門挑戰守門員", ico:"足球", icoSub:"射門", color:"#27ae60",
+    mapX:760, mapY:845, unit:"分", dec:0, better:"high", starAt:[9,6],
+    ref:"足球裁判", line:"足球場在跑道中央！一共踢 6 球，瞄準球門角落射門，小心守門員把球撲出去！",
+    rules:"<b>玩法：</b>一共射門 6 次。先按「定瞄準」停住移動的瞄準點，再按「射門！」停住力道條。踢進球門 2 分，踢進角落死角 3 分，力道太小容易被守門員撲到。",
+    starHint:"9 分以上 3 星" }
+];
+function taskById(id){ for(var i=0;i<TASKS.length;i++) if(TASKS[i].id===id) return TASKS[i]; return null; }
+
+var QUIZ_POOL = [
+  { q:"跑步比賽聽到「預備」之後，應該怎麼做？",
+    opts:["馬上衝出去","等起跑訊號再出發","先偷跑幾步","站起來聊天"], a:1,
+    why:"要等起跑訊號（槍聲或綠燈）才能出發，太早出發叫「搶跑」，要重新開始。" },
+  { q:"大隊接力交棒時，棒子應該在哪裡交給隊友？",
+    opts:["隨便哪裡都可以","在接力區裡面","在終點線後面","在跑道外面"], a:1,
+    why:"交棒要在規定的接力區裡完成，跑出接力區才交棒會犯規。" },
+  { q:"跳遠比賽時，腳踩過起跳板前面的紅線會怎樣？",
+    opts:["跳得更遠","犯規，這一跳不算","多給一次機會","加分"], a:1,
+    why:"踩過起跳線就是犯規，這一跳成績不算，要在線後面起跳。" },
+  { q:"跳高比賽時，身體碰到橫竿、竿子掉下來，會怎樣？",
+    opts:["這一跳失敗","算成功","竿子自己會回去","重跳不用等"], a:0,
+    why:"跳高要身體越過橫竿而且竿子不能掉下來，碰掉竿子這一跳就失敗。" },
+  { q:"鉛球的正確動作是哪一個？",
+    opts:["像丟石頭一樣丟出去","用手掌把球推離脖子旁邊","用腳踢出去","雙手抱著丟"], a:1,
+    why:"鉛球是把球放在脖子旁邊，用「推」的方式推出去，所以叫推鉛球。" },
+  { q:"壘球擲遠時，球丟出去的角度大約幾度會飛最遠？",
+    opts:["幾乎平平的 5 度","大約 40 度左右","直直往上 90 度","往下丟"], a:1,
+    why:"大約 40 度左右的角度，球飛得又高又遠；太高會掉在近處，太平會很快落地。" },
+  { q:"籃球投進籃框，一般得幾分？",
+    opts:["1 分","2 分","5 分","10 分"], a:1,
+    why:"一般投籃進球得 2 分，站在三分線外投進得 3 分，罰球進球得 1 分。" },
+  { q:"打籃球時，抱著球跑好幾步不運球，叫做什麼？",
+    opts:["灌籃","走步違例","三分球","助攻"], a:1,
+    why:"抱球走太多步叫「走步」，是違例，球要交給對方。" },
+  { q:"足球比賽中，除了守門員，其他球員可以用手碰球嗎？",
+    opts:["可以，隨便碰","不可以，手球犯規","只有隊長可以","下雨天可以"], a:1,
+    why:"足球除了守門員在禁區內，其他人不能用手碰球，手球是犯規。" },
+  { q:"足球要怎麼樣才算進球得分？",
+    opts:["碰到球門柱","整顆球越過球門線進門","踢到守門員","球飛出球場"], a:1,
+    why:"整顆球完全越過球門線、進到門裡，才算進球得分。" },
+  { q:"棒球打者揮棒沒打到球，裁判會喊什麼？",
+    opts:["全壘打","好球（Strike）","安全上壘","界外球"], a:1,
+    why:"揮棒落空算一顆好球，三顆好球打者就被三振出局。" },
+  { q:"棒球打者把球打出全壘打牆外，叫做什麼？",
+    opts:["三振","全壘打","盜壘","觸身球"], a:1,
+    why:"球飛出全壘打牆外叫全壘打，打者可以慢慢跑回本壘得分。" },
+  { q:"打桌球時，發球要先讓球碰到哪裡？",
+    opts:["直接打到對方臉上","先碰自己這邊桌面，再越網碰對方桌面","先碰地板","先碰天花板"], a:1,
+    why:"桌球發球要先彈在自己這邊的桌面，再越過球網彈到對方桌面。" },
+  { q:"打羽球時，羽毛球碰到球網上緣後掉到對方場地，算不算得分？",
+    opts:["不算，要重打","算，球有過網落地就得分","算犯規","要看裁判心情"], a:1,
+    why:"球碰網後只要有越過球網並落在對方場地內，就算得分。" },
+  { q:"游泳比賽出發前，聽到哨聲或訊號才可以做什麼？",
+    opts:["先跳下水","跳水出發","在水裡玩","換泳衣"], a:1,
+    why:"要等出發訊號才能跳水，太早跳下水是搶跳，會犯規。" },
+  { q:"跳繩的時候，繩子應該在什麼時機跳過去？",
+    opts:["繩子在頭頂上時","繩子快到腳下時跳起","閉著眼睛亂跳","繩子停下來時"], a:1,
+    why:"看準繩子甩到腳下的時機跳起來，繩子就會從腳下通過，不會絆到。" },
+  { q:"運動前為什麼要先熱身？",
+    opts:["浪費時間","讓身體準備好，比較不容易受傷","把衣服弄濕","不用熱身"], a:1,
+    why:"熱身讓肌肉和關節準備好，運動時比較不容易拉傷。" },
+  { q:"比賽輸了的時候，好的運動家精神是什麼？",
+    opts:["生氣摔東西","恭喜對手，下次再努力","說裁判不公平","不跟對手說話"], a:1,
+    why:"贏了不驕傲、輸了不氣餒，恭喜對手並繼續練習，就是運動家精神。" }
+];
+
+/* ---------------- 狀態（只存在這次冒險） ---------------- */
+var S = {
+  started:false, name:"小選手", grade:"三年級", seat:"", colorIdx:0,
+  xp:0, badges:{}, best:{}, stars:{}, celebrated:false, sound:true
+};
+function levelOf(xp){
+  var lv = 1;
+  for(var i=0;i<LEVELS.length;i++) if(xp >= LEVELS[i].xp) lv = i+1;
+  return lv;
+}
+function badgeCount(){ return Object.keys(S.badges).length; }
+function jersey(){ return COLORS[S.colorIdx].value; }
+
+/* ---------------- 音效 ---------------- */
+var AC = null;
+function beep(freq, dur, type, delay){
+  if(!S.sound) return;
+  try{
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === "suspended") AC.resume();
+    var t = AC.currentTime + (delay||0);
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.14, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }catch(e){}
+}
+function fanfare(){ [523,659,784,1047].forEach(function(f,i){ beep(f,0.28,"triangle",i*0.13); }); }
+
+/* ---------------- 小提示 ---------------- */
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+
+/* ---------------- 角色設定 ---------------- */
+function renderSwatches(){
+  var lv = levelOf(S.xp), box = $("swatches"); box.innerHTML = "";
+  COLORS.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "swatch"; b.style.background = c.value;
+    var locked = lv < c.unlock;
+    b.disabled = locked;
+    b.setAttribute("aria-pressed", S.colorIdx === i ? "true" : "false");
+    b.setAttribute("aria-label", c.name + (locked ? "，Lv." + c.unlock + " 解鎖" : ""));
+    b.innerHTML = "<span>" + (locked ? "Lv." + c.unlock + "<br>解鎖" : c.name) + "</span>";
+    b.addEventListener("click", function(){
+      S.colorIdx = i; beep(660,0.09,"triangle");
+      renderSwatches(); syncPreview(); renderJerseyDots();
+    });
+    box.appendChild(b);
+  });
+}
+function renderGrades(){
+  var box = $("gradeChips"); box.innerHTML = "";
+  GRADES.forEach(function(g){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = g;
+    b.setAttribute("aria-pressed", S.grade === g ? "true" : "false");
+    b.addEventListener("click", function(){ S.grade = g; beep(587,0.08,"triangle"); renderGrades(); });
+    box.appendChild(b);
+  });
+}
+function syncPreview(){
+  $("jerseyBody").setAttribute("fill", jersey());
+  document.documentElement.style.setProperty("--jersey", jersey());
+  var n = $("nickname").value.trim();
+  $("previewName").textContent = n || "小選手";
+}
+$("nickname").addEventListener("input", syncPreview);
+
+$("startBtn").addEventListener("click", function(){
+  S.name = $("nickname").value.trim() || "小選手";
+  S.seat = $("seat").value.trim();
+  S.started = true;
+  $("setupScreen").hidden = true;
+  $("gameScreen").hidden = false;
+  beep(784,0.15,"triangle"); beep(1047,0.22,"triangle",0.12);
+  renderAll();
+  window.scrollTo(0,0);
+  toast("歡迎來到龍安運動場，" + S.name + "！走近場地旁的裁判就能開始挑戰。");
+});
+$("editBtn").addEventListener("click", function(){
+  $("gameScreen").hidden = true;
+  $("setupScreen").hidden = false;
+  $("startBtn").textContent = "回到操場，繼續冒險！";
+  renderSwatches(); renderGrades(); syncPreview();
+  window.scrollTo(0,0);
+});
+$("soundBtn").addEventListener("click", function(){
+  S.sound = !S.sound;
+  $("soundBtn").textContent = "音效：" + (S.sound ? "開" : "關");
+  if(S.sound) beep(784,0.12,"triangle");
+});
+
+/* ---------------- 全螢幕＋橫幅 ----------------
+   手機（觸控裝置）一律用頁面內的放大模式，不呼叫原生 Fullscreen API，
+   也不鎖定螢幕方向：遊戲多半在 App 的內建瀏覽器裡開啟，原生全螢幕和
+   方向鎖定在那裡很容易讓整個畫面凍結不動。放大模式把操場撐滿整個
+   視窗，手機橫放後版面會自動切換成橫幅排版，效果一樣但不會當機。
+   電腦（滑鼠裝置）才嘗試原生全螢幕，失敗就退回放大模式。 */
+var pseudoFs = false;
+var fsBusy = false;
+function fsElement(){
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function fsSupported(){
+  var el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+}
+function syncFullscreenBtn(){
+  var on = !!fsElement() || pseudoFs;
+  document.body.classList.toggle("fs-mode", on);
+  document.body.classList.toggle("fs-pseudo", pseudoFs);
+  $("fullscreenLabel").textContent = on ? "退出全螢幕" : "全螢幕";
+  $("fullscreenBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  $("fullscreenBtn").setAttribute("aria-label", on ? "退出全螢幕" : "進入全螢幕，橫幅顯示");
+  $("fullscreenIcon").innerHTML = on
+    ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'
+    : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+}
+function enterPseudoFs(){
+  pseudoFs = true;
+  syncFullscreenBtn();
+  window.scrollTo(0,0);
+  beep(784,0.12,"triangle");
+  toast(window.innerWidth >= window.innerHeight
+    ? "已放大畫面，橫幅顯示中。按右上角「退出全螢幕」就能離開。"
+    : "已放大畫面，請將手機橫放，介面會自動變成橫幅。按右上角「退出全螢幕」就能離開。");
+}
+function exitPseudoFs(){
+  pseudoFs = false;
+  syncFullscreenBtn();
+  beep(587,0.1,"triangle");
+}
+$("fullscreenBtn").addEventListener("click", function(){
+  if(fsBusy) return; /* 轉換中連點不要重複觸發 */
+  if(pseudoFs){ exitPseudoFs(); return; }
+  if(fsElement()){
+    fsBusy = true;
+    try{
+      var out = document.exitFullscreen ? document.exitFullscreen()
+        : (document.webkitExitFullscreen && document.webkitExitFullscreen());
+      if(out && out.catch) out.catch(function(){ syncFullscreenBtn(); });
+    }catch(e){ syncFullscreenBtn(); }
+    setTimeout(function(){ fsBusy = false; syncFullscreenBtn(); }, 400);
+    return;
+  }
+  /* 觸控裝置（手機/平板，多在 App 內建瀏覽器）直接用放大模式，避免原生全螢幕凍結畫面 */
+  var touch = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+  if(touch || !fsSupported()){ enterPseudoFs(); return; }
+  var el = document.documentElement;
+  fsBusy = true;
+  try{
+    var req = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+    if(req && req.then){
+      req.then(function(){
+        fsBusy = false;
+        syncFullscreenBtn();
+      }).catch(function(){
+        fsBusy = false;
+        enterPseudoFs();
+      });
+    }else{
+      /* 舊版 webkit 沒有回傳 promise：等一下確認真的進了全螢幕，否則退回放大模式 */
+      setTimeout(function(){
+        fsBusy = false;
+        if(fsElement()) syncFullscreenBtn();
+        else enterPseudoFs();
+      }, 600);
+    }
+  }catch(e){
+    fsBusy = false;
+    enterPseudoFs();
+  }
+});
+function onFullscreenChange(){
+  fsBusy = false;
+  if(fsElement()){
+    pseudoFs = false;
+    syncFullscreenBtn();
+    toast(window.innerWidth >= window.innerHeight
+      ? "已進入全螢幕，橫幅顯示中。按右上角「退出全螢幕」或 Esc 就能離開。"
+      : "已進入全螢幕，請將手機橫放，畫面就會變成橫幅。按右上角「退出全螢幕」或 Esc 就能離開。");
+  }else{
+    syncFullscreenBtn();
+  }
+}
+document.addEventListener("fullscreenchange", onFullscreenChange);
+document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape" || !pseudoFs) return;
+  /* 有彈窗開著時，Esc 先關彈窗（由原本的鍵盤處理負責），不要同時退出放大模式 */
+  if(!$("taskOverlay").hidden || !$("badgeOverlay").hidden ||
+     !$("celebrateOverlay").hidden || !$("confirmOverlay").hidden) return;
+  exitPseudoFs();
+});
+syncFullscreenBtn();
+if(window.matchMedia && window.matchMedia("(pointer:coarse)").matches)
+  $("mapTip").textContent = "用搖桿移動，走近裁判就能挑戰";
+
+/* ---------------- 重新開始 ---------------- */
+function askRestart(){ $("confirmOverlay").hidden = false; }
+$("restartBtn").addEventListener("click", askRestart);
+$("celebrateRestartBtn").addEventListener("click", function(){
+  $("celebrateOverlay").hidden = true; askRestart();
+});
+$("confirmNo").addEventListener("click", function(){ $("confirmOverlay").hidden = true; });
+$("confirmYes").addEventListener("click", function(){
+  $("confirmOverlay").hidden = true;
+  closeTask();
+  S.xp = 0; S.badges = {}; S.best = {}; S.stars = {}; S.celebrated = false; S.started = false;
+  if(levelOf(0) < COLORS[S.colorIdx].unlock) S.colorIdx = 0;
+  player.x = 760; player.y = 965; player.target = null;
+  $("gameScreen").hidden = true;
+  $("setupScreen").hidden = false;
+  $("startBtn").textContent = "開始冒險，出發！";
+  renderSwatches(); renderGrades(); syncPreview(); renderAll();
+  window.scrollTo(0,0);
+  toast("新的冒險開始，重新收集 16 枚徽章吧！");
+});
+
+/* ---------------- HUD / 清單 / 徽章牆 ---------------- */
+function starsText(n){
+  var s = "";
+  for(var i=0;i<3;i++) s += (i < n ? "★" : "☆");
+  return s;
+}
+function scoreText(task, v){
+  if(v == null) return "尚未挑戰";
+  return fmt(v, task.dec == null ? 2 : task.dec) + " " + task.unit;
+}
+function renderHud(){
+  var lv = levelOf(S.xp);
+  $("hudAvatar").style.background = jersey();
+  $("hudAvatar").textContent = S.name.slice(0,1);
+  $("hudName").textContent = S.name;
+  $("hudMeta").textContent = S.grade + (S.seat ? "・" + S.seat + " 號" : "");
+  $("hudLevel").textContent = "Lv." + lv + " " + LEVELS[lv-1].title;
+  var next = LEVELS[lv];
+  if(next){
+    var prev = LEVELS[lv-1].xp;
+    $("hudXp").textContent = S.xp + " 經驗值（再 " + (next.xp - S.xp) + " 升級）";
+    $("xpFill").style.width = clamp((S.xp - prev) / (next.xp - prev) * 100, 0, 100) + "%";
+  }else{
+    $("hudXp").textContent = S.xp + " 經驗值（最高等級！）";
+    $("xpFill").style.width = "100%";
+  }
+  $("hudBadges").textContent = "徽章 " + badgeCount() + " / " + TASKS.length;
+}
+function renderJerseyDots(){
+  var lv = levelOf(S.xp), box = $("jerseyDots"); box.innerHTML = "";
+  COLORS.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "dot"; b.style.background = c.value;
+    var locked = lv < c.unlock;
+    b.disabled = locked;
+    b.title = c.name + (locked ? "（Lv." + c.unlock + " 解鎖）" : "");
+    b.setAttribute("aria-label", b.title);
+    b.setAttribute("aria-pressed", S.colorIdx === i ? "true" : "false");
+    b.addEventListener("click", function(){
+      S.colorIdx = i; beep(660,0.09,"triangle");
+      document.documentElement.style.setProperty("--jersey", jersey());
+      renderHud(); renderJerseyDots(); syncPreview();
+    });
+    box.appendChild(b);
+  });
+}
+function renderBadges(){
+  var box = $("badgeWall"); box.innerHTML = "";
+  TASKS.forEach(function(t){
+    var got = !!S.badges[t.id];
+    var d = document.createElement("div");
+    d.className = "badge-slot" + (got ? " got" : "");
+    d.innerHTML = '<div class="medal">' + t.ico + "</div><b>" + t.name + "徽章</b><span>" +
+      (got ? "已收集 " + starsText(S.stars[t.id] || 0) : "還沒收集") + "</span>";
+    box.appendChild(d);
+  });
+  var body = $("recordBody"); body.innerHTML = "";
+  var any = false;
+  TASKS.forEach(function(t){
+    if(S.best[t.id] != null) any = true;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td><b>" + t.name + "</b></td><td class='best'>" + scoreText(t, S.best[t.id]) +
+      "</td><td class='rstars'>" + starsText(S.stars[t.id] || 0) + "</td>";
+    body.appendChild(tr);
+  });
+  $("recordSub").textContent = any
+    ? "已經收集 " + badgeCount() + " / " + TASKS.length + " 枚徽章，繼續加油！"
+    : "還沒有成績，快去挑戰第一個任務吧！";
+}
+function renderAll(){ renderHud(); renderJerseyDots(); renderBadges(); }
+$("hudBadges").addEventListener("click", function(){
+  renderBadges();
+  $("badgeOverlay").hidden = false;
+});
+$("badgeClose").addEventListener("click", function(){ $("badgeOverlay").hidden = true; });
+
+/* ---------------- 繪圖小幫手 ---------------- */
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function drawKid(ctx, x, y, s, color, phase, opts){
+  opts = opts || {};
+  var run = opts.running ? Math.sin(phase) : 0;
+  var bob = opts.running ? Math.abs(Math.cos(phase)) * 4 * s : 0;
+  ctx.save();
+  ctx.translate(x, y - bob);
+  ctx.scale((opts.flip ? -1 : 1) * s, s);
+  // 影子
+  ctx.fillStyle = "rgba(23,50,79,.22)";
+  ctx.beginPath(); ctx.ellipse(0, 34 + bob/s, 20, 5, 0, 0, Math.PI*2); ctx.fill();
+  // 腿
+  ctx.strokeStyle = "#f2b183"; ctx.lineWidth = 8; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-4, 12); ctx.lineTo(-4 + run*15, 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5, 12); ctx.lineTo(5 - run*15, 30); ctx.stroke();
+  // 鞋
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.ellipse(-4 + run*15 + 3, 32, 8, 4, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(5 - run*15 + 3, 32, 8, 4, 0, 0, Math.PI*2); ctx.fill();
+  // 褲子
+  ctx.fillStyle = "#17324f"; rr(ctx,-13,2,27,14,4); ctx.fill();
+  // 身體（球衣）
+  ctx.fillStyle = color; rr(ctx,-15,-28,31,34,9); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(-15,-9,31,5);
+  // 手臂
+  ctx.strokeStyle = "#f2b183"; ctx.lineWidth = 7;
+  var armSwing = opts.armUp ? -20 : run*12;
+  ctx.beginPath(); ctx.moveTo(11,-20); ctx.lineTo(11 + armSwing, opts.armUp ? -38 : -2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-11,-20); ctx.lineTo(-11 - run*12, -2); ctx.stroke();
+  if(opts.baton){
+    ctx.strokeStyle = "#c0c8d2"; ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(11 + armSwing, opts.armUp ? -38 : -2);
+    ctx.lineTo(24 + armSwing, (opts.armUp ? -38 : -2) - 8);
+    ctx.stroke();
+  }
+  // 頭
+  ctx.fillStyle = "#f7c59b";
+  ctx.beginPath(); ctx.arc(1,-42,15,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#3a2a20";
+  ctx.beginPath(); ctx.arc(1,-47,15,Math.PI,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#ffc531"; ctx.fillRect(-14,-54,30,6);
+  ctx.fillStyle = "#17324f";
+  ctx.beginPath(); ctx.arc(7,-41,2.2,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(6,-36,4.5,0.15*Math.PI,0.8*Math.PI); ctx.stroke();
+  ctx.restore();
+}
+function drawTree(ctx,x,y,s){
+  ctx.fillStyle = "#8a5a33"; ctx.fillRect(x-4*s,y,8*s,26*s);
+  ctx.fillStyle = "#2f9e44";
+  [[0,-26,26],[-20,-12,19],[20,-12,19]].forEach(function(c){
+    ctx.beginPath(); ctx.arc(x+c[0]*s, y+c[1]*s, c[2]*s, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle = "rgba(255,255,255,.25)";
+  ctx.beginPath(); ctx.arc(x-9*s,y-34*s,10*s,0,Math.PI*2); ctx.fill();
+}
+function drawSky(ctx,w,horizon){
+  var g = ctx.createLinearGradient(0,0,0,horizon);
+  g.addColorStop(0,"#7fd4ff"); g.addColorStop(1,"#d8f4ff");
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,horizon);
+  ctx.fillStyle = "#ffd93b";
+  ctx.beginPath(); ctx.arc(w-92,64,36,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "rgba(255,217,59,.35)";
+  ctx.beginPath(); ctx.arc(w-92,64,52,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  [[120,58,1],[330,40,.75],[640,66,.9]].forEach(function(c){
+    ctx.beginPath();
+    ctx.arc(c[0],c[1],24*c[2],0,Math.PI*2);
+    ctx.arc(c[0]+26*c[2],c[1]+4*c[2],18*c[2],0,Math.PI*2);
+    ctx.arc(c[0]-26*c[2],c[1]+5*c[2],17*c[2],0,Math.PI*2);
+    ctx.fill();
+  });
+}
+function banner(ctx,w,text,color,y){
+  ctx.save();
+  ctx.font = "900 54px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  var tw = ctx.measureText(text).width;
+  ctx.fillStyle = color || "#e63946";
+  rr(ctx, w/2 - tw/2 - 30, (y||120) - 44, tw + 60, 72, 20); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, w/2, (y||120) - 6);
+  ctx.restore();
+}
+
+/* ---------------- 運動場大地圖 ---------------- */
+var WORLD_W = 1920, WORLD_H = 1240;
+var BLOCKERS = [
+  {x:70, y:55, w:360, h:220},    // 桌球室
+  {x:470, y:55, w:360, h:220},   // 羽球室
+  {x:875, y:55, w:450, h:220},   // 游泳池
+  {x:640, y:392, w:240, h:52}    // 司令台
+];
+var mapCanvas = $("mapCanvas"), mctx = mapCanvas.getContext("2d");
+var player = { x:760, y:965, phase:0, moving:false, flip:false, target:null, nearId:null, dismissId:null };
+var keys = {};
+var joyVec = { x:0, y:0 };
+var view = { camX:0, camY:0, scale:0.6, cssW:960, cssH:600 };
+
+function fitMapCanvas(){
+  var r = mapCanvas.getBoundingClientRect();
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var w = Math.max(280, Math.round(r.width)), h = Math.max(200, Math.round(r.height));
+  /* 畫布像素尺寸必須是整數：若直接拿 w*dpr（常是小數）跟 canvas.width 比較，
+     兩者永遠不相等，畫布會被每一幀重設、重新配置，畫面看起來就像當機不動。 */
+  var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+  if(mapCanvas.width !== pw || mapCanvas.height !== ph){
+    mapCanvas.width = pw; mapCanvas.height = ph;
+  }
+  view.cssW = w; view.cssH = h; view.dpr = pw / w;
+  var aspect = w / h;
+  var visW = aspect >= 1.15 ? 1180 : 660;
+  var scale = w / visW;
+  if(h / scale > WORLD_H) scale = h / WORLD_H;
+  view.scale = scale;
+  var visH = h / scale;
+  view.camX = clamp(player.x - visW / 2, 0, Math.max(0, WORLD_W - visW));
+  view.camY = clamp(player.y - visH / 2, 0, Math.max(0, WORLD_H - visH));
+  if(visW >= WORLD_W) view.camX = (WORLD_W - visW) / 2;
+  if(visH >= WORLD_H) view.camY = (WORLD_H - visH) / 2;
+}
+
+function signBoard(ctx, x, y, text, bg){
+  ctx.font = "900 34px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  var tw = ctx.measureText(text).width + 44;
+  ctx.fillStyle = "rgba(23,50,79,.28)";
+  rr(ctx, x - tw/2 + 3, y - 24 + 4, tw, 50, 14); ctx.fill();
+  ctx.fillStyle = bg || "#17324f";
+  rr(ctx, x - tw/2, y - 24, tw, 50, 14); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
+  rr(ctx, x - tw/2, y - 24, tw, 50, 14); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y + 2);
+}
+function drawBuilding(ctx, x, y, w, h, roof, sign, motif){
+  ctx.fillStyle = "rgba(23,50,79,.22)";
+  rr(ctx, x + 8, y + 14, w, h, 16); ctx.fill();
+  ctx.fillStyle = "#fff6df"; rr(ctx, x, y + 46, w, h - 46, 12); ctx.fill();
+  ctx.fillStyle = roof;
+  ctx.beginPath();
+  ctx.moveTo(x - 14, y + 58); ctx.lineTo(x + 42, y); ctx.lineTo(x + w - 42, y); ctx.lineTo(x + w + 14, y + 58);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(x + 42, y, w - 84, 10);
+  signBoard(ctx, x + w/2, y + 88, sign, "#17324f");
+  // 窗戶
+  ctx.fillStyle = "#a8dcf5";
+  for(var i=0;i<4;i++){ rr(ctx, x + 30 + i * (w - 60) / 4, y + 128, (w - 60) / 4 - 18, 52, 7); ctx.fill(); }
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3;
+  for(var j=0;j<4;j++){ rr(ctx, x + 30 + j * (w - 60) / 4, y + 128, (w - 60) / 4 - 18, 52, 7); ctx.stroke(); }
+  // 門
+  ctx.fillStyle = "#8a5a33"; rr(ctx, x + w/2 - 30, y + h - 66, 60, 66, 8); ctx.fill();
+  ctx.fillStyle = "#ffd93b";
+  ctx.beginPath(); ctx.arc(x + w/2 + 18, y + h - 32, 5, 0, Math.PI*2); ctx.fill();
+  if(motif === "tt"){
+    // 桌球桌圖案
+    ctx.fillStyle = "#1d7a4f"; rr(ctx, x + 44, y + h - 52, 92, 16, 4); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillRect(x + 87, y + h - 66, 5, 30);
+    ctx.beginPath(); ctx.arc(x + 150, y + h - 72, 10, 0, Math.PI*2); ctx.fill();
+  }else if(motif === "badminton"){
+    // 羽毛球圖案
+    ctx.save(); ctx.translate(x + w - 92, y + h - 44); ctx.rotate(0.6);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(-22, -26); ctx.lineTo(22, -26); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#b9d9ee"; ctx.lineWidth = 3;
+    [-14, 0, 14].forEach(function(off){
+      ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(off, -26); ctx.stroke();
+    });
+    ctx.fillStyle = "#e63946";
+    ctx.beginPath(); ctx.arc(0, 16, 11, 0, Math.PI); ctx.fill();
+    ctx.restore();
+  }
+}
+function drawPool(ctx, x, y, w, h){
+  ctx.fillStyle = "rgba(23,50,79,.22)"; rr(ctx, x + 8, y + 12, w, h, 20); ctx.fill();
+  ctx.fillStyle = "#e8f6fb"; rr(ctx, x, y, w, h, 20); ctx.fill();
+  var g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, "#35c4f3"); g.addColorStop(1, "#0e8fd0");
+  ctx.fillStyle = g; rr(ctx, x + 22, y + 52, w - 44, h - 74, 14); ctx.fill();
+  // 水道線
+  for(var i=0;i<5;i++){
+    var ly = y + 52 + (h - 74) * (i + 0.5) / 5;
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 4; ctx.setLineDash([16, 12]);
+    ctx.beginPath(); ctx.moveTo(x + 34, ly); ctx.lineTo(x + w - 34, ly); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = i % 2 ? "#e63946" : "#ffc531";
+    for(var f=0; f<7; f++){
+      ctx.beginPath(); ctx.arc(x + 60 + f * (w - 120) / 6, ly, 6, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  // 跳水台
+  ctx.fillStyle = "#fff";
+  for(var b=0;b<5;b++) rr(ctx, x + 26, y + 58 + b * (h - 86) / 5, 34, 20, 5), ctx.fill();
+  signBoard(ctx, x + w/2, y + 26, "游泳池", "#0e7fb8");
+}
+function drawBaseballField(ctx, x, y, w, h){
+  ctx.fillStyle = "#4da843"; rr(ctx, x, y, w, h, 22); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; rr(ctx, x, y, w, h, 22); ctx.stroke();
+  var hx = x + w/2, hy = y + h - 44;
+  ctx.fillStyle = "#d9a066";
+  ctx.beginPath(); ctx.moveTo(hx, hy);
+  ctx.lineTo(x + 46, y + 66); ctx.quadraticCurveTo(hx, y - 26, x + w - 46, y + 66);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#4da843";
+  ctx.beginPath(); ctx.moveTo(hx, hy - 8);
+  ctx.lineTo(x + 96, y + 84); ctx.quadraticCurveTo(hx, y + 26, x + w - 96, y + 84);
+  ctx.closePath(); ctx.fill();
+  // 壘包與投手丘
+  ctx.fillStyle = "#e8c39a";
+  ctx.beginPath(); ctx.ellipse(hx, hy - 78, 34, 20, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#fff";
+  [[hx, hy], [hx - 86, hy - 66], [hx, hy - 132], [hx + 86, hy - 66]].forEach(function(p){
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI/4);
+    ctx.fillRect(-10, -10, 20, 20); ctx.restore();
+  });
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x + 46, y + 66); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x + w - 46, y + 66); ctx.stroke();
+  signBoard(ctx, hx, y + 30, "棒球場", "#2c3e50");
+}
+function drawBasketballCourt(ctx, x, y, w, h){
+  ctx.fillStyle = "rgba(23,50,79,.22)"; rr(ctx, x + 7, y + 10, w, h, 18); ctx.fill();
+  ctx.fillStyle = "#3a7bd5"; rr(ctx, x, y, w, h, 18); ctx.fill();
+  ctx.fillStyle = "#e67e22"; rr(ctx, x + 14, y + 14, w - 28, h - 28, 12); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+  rr(ctx, x + 30, y + 30, w - 60, h - 60, 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 30, y + h/2); ctx.lineTo(x + w - 30, y + h/2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + w/2, y + h/2, 52, 0, Math.PI*2); ctx.stroke();
+  [y + 30, y + h - 30].forEach(function(ey, i){
+    var dir = i === 0 ? 1 : -1;
+    ctx.strokeRect(x + w/2 - 62, dir > 0 ? ey : ey - 110, 124, 110);
+    ctx.beginPath(); ctx.arc(x + w/2, ey + dir * 110, 46, dir > 0 ? 0 : Math.PI, dir > 0 ? Math.PI : Math.PI*2); ctx.stroke();
+    // 籃框
+    ctx.fillStyle = "#fff"; rr(ctx, x + w/2 - 34, ey + dir * 18 - 6, 68, 12, 4); ctx.fill();
+    ctx.strokeStyle = "#e63946"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(x + w/2, ey + dir * 44, 17, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+  });
+  signBoard(ctx, x + w/2, y + 2, "籃球場", "#b35406");
+}
+function drawReferee(ctx, t, now, near){
+  var x = t.mapX, y = t.mapY;
+  var bob = near ? Math.abs(Math.sin(now / 220)) * 5 : Math.sin(now / 600 + x) * 1.6;
+  ctx.save();
+  ctx.translate(x, y - bob);
+  ctx.fillStyle = "rgba(23,50,79,.25)";
+  ctx.beginPath(); ctx.ellipse(0, 42 + bob, 30, 8, 0, 0, Math.PI*2); ctx.fill();
+  if(near){
+    ctx.strokeStyle = "rgba(255,197,49,.95)"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.ellipse(0, 42 + bob, 52 + Math.sin(now/180)*6, 15, 0, 0, Math.PI*2); ctx.stroke();
+  }
+  // 腿與鞋
+  ctx.fillStyle = t.doctor ? "#5b4a8a" : "#2b3a4a";
+  rr(ctx, -17, 8, 14, 32, 5); ctx.fill();
+  rr(ctx, 4, 8, 14, 32, 5); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.ellipse(-9, 43, 12, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(13, 43, 12, 5, 0, 0, Math.PI*2); ctx.fill();
+  // 身體
+  if(t.doctor){
+    ctx.fillStyle = "#3d5a99"; rr(ctx, -23, -34, 46, 48, 10); ctx.fill();
+    ctx.fillStyle = "#fff"; rr(ctx, -8, -34, 16, 40, 4); ctx.fill();
+    ctx.fillStyle = "#e63946"; ctx.fillRect(-3, -30, 6, 22);
+    // 書本
+    ctx.fillStyle = "#b8860b"; rr(ctx, 12, -12, 26, 32, 4); ctx.fill();
+    ctx.fillStyle = "#fff"; rr(ctx, 16, -8, 18, 24, 3); ctx.fill();
+    ctx.fillStyle = "#17324f"; ctx.font = "900 15px 'PingFang TC',sans-serif";
+    ctx.textAlign = "center"; ctx.fillText("書", 25, 6);
+  }else{
+    ctx.fillStyle = "#fff"; rr(ctx, -23, -34, 46, 48, 10); ctx.fill();
+    ctx.save(); rr(ctx, -23, -34, 46, 48, 10); ctx.clip();
+    ctx.fillStyle = "#17324f";
+    [-18, -6, 6, 18].forEach(function(off){ ctx.fillRect(off - 4, -36, 8, 52); });
+    ctx.restore();
+    ctx.strokeStyle = "rgba(23,50,79,.35)"; ctx.lineWidth = 3;
+    rr(ctx, -23, -34, 46, 48, 10); ctx.stroke();
+    // 哨子
+    ctx.strokeStyle = "#e63946"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, -12); ctx.stroke();
+    ctx.fillStyle = "#ffc531";
+    ctx.beginPath(); ctx.arc(0, -8, 7, 0, Math.PI*2); ctx.fill();
+  }
+  // 手臂（靠近時揮手）
+  ctx.strokeStyle = "#f2b183"; ctx.lineWidth = 10; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-20, -24); ctx.lineTo(-34, 2); ctx.stroke();
+  if(near){
+    var wave = Math.sin(now / 140) * 10;
+    ctx.beginPath(); ctx.moveTo(20, -24); ctx.lineTo(36 + wave, -52); ctx.stroke();
+  }else{
+    ctx.beginPath(); ctx.moveTo(20, -24); ctx.lineTo(34, 2); ctx.stroke();
+  }
+  // 頭
+  ctx.fillStyle = "#f7c59b";
+  ctx.beginPath(); ctx.arc(0, -54, 21, 0, Math.PI*2); ctx.fill();
+  if(t.doctor){
+    ctx.fillStyle = "#17324f";
+    ctx.fillRect(-26, -82, 52, 8);
+    rr(ctx, -15, -80, 30, 14, 4); ctx.fill();
+    ctx.strokeStyle = "#ffc531"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(24, -78); ctx.lineTo(24, -58); ctx.stroke();
+    ctx.fillStyle = "#ffc531";
+    ctx.beginPath(); ctx.arc(24, -54, 5, 0, Math.PI*2); ctx.fill();
+    // 眼鏡
+    ctx.strokeStyle = "#17324f"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(-8, -54, 7.5, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(9, -54, 7.5, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-1, -54); ctx.lineTo(2, -54); ctx.stroke();
+  }else{
+    ctx.fillStyle = t.color;
+    ctx.beginPath(); ctx.arc(0, -60, 21, Math.PI, Math.PI*2); ctx.fill();
+    rr(ctx, -4, -66, 30, 8, 4); ctx.fill();
+  }
+  ctx.fillStyle = "#17324f";
+  ctx.beginPath(); ctx.arc(-7, -53, 2.6, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(8, -53, 2.6, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(1, -45, 6, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+  ctx.fillStyle = "rgba(255,157,157,.85)";
+  ctx.beginPath(); ctx.arc(-14, -45, 4.5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(15, -45, 4.5, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // 頭上標籤：項目名稱＋徽章狀態
+  var done = !!S.badges[t.id];
+  var label = t.name + (done ? " ✓" + starsText(S.stars[t.id] || 0) : "");
+  ctx.font = "900 26px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  var tw = ctx.measureText(label).width + 34;
+  var ly = y - 118 - bob;
+  ctx.fillStyle = near ? "#17324f" : "rgba(255,255,255,.96)";
+  rr(ctx, x - tw/2, ly - 22, tw, 44, 22); ctx.fill();
+  ctx.strokeStyle = done ? "#f5b301" : t.color; ctx.lineWidth = 4;
+  rr(ctx, x - tw/2, ly - 22, tw, 44, 22); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - 9, ly + 20); ctx.lineTo(x + 9, ly + 20); ctx.lineTo(x, ly + 34);
+  ctx.closePath();
+  ctx.fillStyle = near ? "#17324f" : "rgba(255,255,255,.96)"; ctx.fill();
+  ctx.fillStyle = near ? "#fff" : "#17324f";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label, x, ly + 1);
+  if(!done){
+    ctx.fillStyle = "#e63946";
+    ctx.beginPath(); ctx.arc(x + tw/2 - 2, ly - 22, 13, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "900 19px sans-serif";
+    ctx.fillText("!", x + tw/2 - 2, ly - 21);
+  }
+}
+
+function drawWorld(ctx, now){
+  // 草地與割草條紋
+  ctx.fillStyle = "#69c24f"; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+  ctx.fillStyle = "rgba(255,255,255,.07)";
+  for(var i=0;i<12;i++) if(i % 2 === 0) ctx.fillRect(i * 160, 0, 160, WORLD_H);
+  // 步道
+  ctx.fillStyle = "#f0dfba";
+  ctx.fillRect(0, 292, WORLD_W, 62);
+  ctx.fillRect(1408, 292, 56, WORLD_H - 292);
+  ctx.fillRect(0, 1146, WORLD_W, 94);
+  ctx.fillStyle = "rgba(180,150,95,.5)";
+  for(var px=40; px<WORLD_W; px+=90) ctx.fillRect(px, 292, 4, 62);
+
+  // 上排場館
+  drawBuilding(ctx, 70, 55, 360, 220, "#c0392b", "桌 球 室", "tt");
+  drawBuilding(ctx, 470, 55, 360, 220, "#2980b9", "羽 球 室", "badminton");
+  drawPool(ctx, 875, 55, 450, 220);
+  drawBaseballField(ctx, 1370, 45, 480, 240);
+
+  // 右側球場與活動區
+  drawBasketballCourt(ctx, 1470, 390, 390, 350);
+  // 跳繩區
+  ctx.fillStyle = "#8e6cc8"; rr(ctx, 1470, 790, 185, 330, 20); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; rr(ctx, 1470, 790, 185, 330, 20); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(1562, 985, 66, Math.PI, Math.PI*2); ctx.stroke();
+  signBoard(ctx, 1562, 828, "跳繩區", "#6c4aa8");
+  // 飛盤擲準區
+  ctx.fillStyle = "#4da843"; rr(ctx, 1680, 790, 185, 330, 20); ctx.fill();
+  ctx.strokeStyle = "#fff"; rr(ctx, 1680, 790, 185, 330, 20); ctx.stroke();
+  [[62,"#fff"],[46,"#ffc531"],[30,"#ff8a00"],[15,"#e63946"]].forEach(function(ring){
+    ctx.fillStyle = ring[1];
+    ctx.beginPath(); ctx.arc(1772, 1005, ring[0], 0, Math.PI*2); ctx.fill();
+  });
+  signBoard(ctx, 1772, 828, "飛盤區", "#12805f");
+
+  // 操場跑道
+  ctx.fillStyle = "rgba(23,50,79,.2)";
+  ctx.beginPath(); ctx.ellipse(768, 742, 668, 358, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#d95f43";
+  ctx.beginPath(); ctx.ellipse(760, 730, 660, 350, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineWidth = 5;
+  [660, 612, 564, 516].forEach(function(rx){
+    ctx.beginPath(); ctx.ellipse(760, 730, rx, rx * 350 / 660, 0, 0, Math.PI*2); ctx.stroke();
+  });
+  // 內場
+  ctx.fillStyle = "#57b84c";
+  ctx.beginPath(); ctx.ellipse(760, 730, 500, 252, 0, 0, Math.PI*2); ctx.fill();
+  // 足球場（內場中央）
+  ctx.fillStyle = "#4da843"; rr(ctx, 400, 560, 720, 340, 16); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 6;
+  rr(ctx, 424, 584, 672, 292, 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(760, 584); ctx.lineTo(760, 876); ctx.stroke();
+  ctx.beginPath(); ctx.arc(760, 730, 74, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeRect(424, 648, 96, 164);
+  ctx.strokeRect(1000, 648, 96, 164);
+  // 球門
+  [400, 1120].forEach(function(gx, gi){
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fillRect(gi === 0 ? gx - 26 : gx, 676, 26, 108);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
+    ctx.strokeRect(gi === 0 ? gx - 26 : gx, 676, 26, 108);
+  });
+  signBoard(ctx, 760, 532, "足球場", "#1e7a34");
+  // 起跑線（下直道）
+  ctx.fillStyle = "#fff";
+  for(var s=0;s<5;s++) ctx.fillRect(404 + s * 4, 972 + s * 24, 52, 12);
+
+  // 司令台＋旗杆
+  ctx.fillStyle = "rgba(23,50,79,.22)"; rr(ctx, 648, 404, 240, 46, 8); ctx.fill();
+  ctx.fillStyle = "#e8eef4"; rr(ctx, 640, 392, 240, 52, 8); ctx.fill();
+  ctx.fillStyle = "#c0392b"; rr(ctx, 640, 392, 240, 16, 8); ctx.fill();
+  ctx.fillStyle = "#17324f"; ctx.font = "900 25px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("司 令 台", 760, 428);
+  ctx.strokeStyle = "#d7e3ec"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(760, 392); ctx.lineTo(760, 300); ctx.stroke();
+  ctx.fillStyle = "#e63946";
+  ctx.beginPath(); ctx.moveTo(760, 302);
+  ctx.quadraticCurveTo(792, 294 + Math.sin(now/300)*5, 826, 306);
+  ctx.quadraticCurveTo(792, 320, 760, 324); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "900 19px sans-serif";
+  ctx.fillText("龍", 786, 311);
+
+  // 跳高墊
+  ctx.fillStyle = "#2f6fd0"; rr(ctx, 176, 556, 168, 118, 14); ctx.fill();
+  ctx.fillStyle = "#4a90e2"; rr(ctx, 188, 568, 144, 94, 10); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(196, 556); ctx.lineTo(196, 500); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(324, 556); ctx.lineTo(324, 500); ctx.stroke();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(188, 508); ctx.lineTo(332, 508); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "900 22px 'PingFang TC',sans-serif";
+  ctx.fillText("跳高墊", 260, 618);
+  // 跳遠沙坑
+  ctx.fillStyle = "#d95f43"; rr(ctx, 1020, 872, 140, 44, 8); ctx.fill();
+  ctx.fillStyle = "#f2d38a"; rr(ctx, 1152, 848, 248, 92, 14); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; rr(ctx, 1152, 848, 248, 92, 14); ctx.stroke();
+  ctx.fillStyle = "#8a5a33"; ctx.font = "900 23px 'PingFang TC',sans-serif";
+  ctx.fillText("跳遠沙坑", 1276, 896);
+  // 鉛球投擲圈
+  ctx.fillStyle = "#cfd8e0";
+  ctx.beginPath(); ctx.arc(352, 918, 46, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(352, 918, 46, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(352, 918); ctx.lineTo(478, 862); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(352, 918); ctx.lineTo(478, 974); ctx.stroke();
+  ctx.fillStyle = "#5b6b7a"; ctx.font = "900 21px 'PingFang TC',sans-serif";
+  ctx.fillText("投擲區", 352, 990);
+  // 壘球擲遠區
+  ctx.fillStyle = "#cfd8e0";
+  ctx.beginPath(); ctx.arc(1206, 478, 38, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#fff";
+  ctx.beginPath(); ctx.arc(1206, 478, 38, 0, Math.PI*2); ctx.stroke();
+
+  // 樹木
+  drawTree(ctx, 52, 420, 1.5); drawTree(ctx, 52, 1080, 1.4);
+  drawTree(ctx, 1436, 420, 1.2); drawTree(ctx, 1884, 380, 1.3);
+  drawTree(ctx, 360, 1186, 1.2); drawTree(ctx, 1240, 1186, 1.25);
+  drawTree(ctx, 1888, 1160, 1.2);
+
+  // 裁判們（依 y 排序，近的畫前面）
+  var sorted = TASKS.slice().sort(function(a, b){ return a.mapY - b.mapY; });
+  sorted.forEach(function(t){ drawReferee(ctx, t, now, player.nearId === t.id); });
+
+  // 玩家
+  drawKid(ctx, player.x, player.y, 1.3, jersey(), player.phase,
+    { running: player.moving, flip: player.flip });
+  ctx.font = "900 24px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  var nw = ctx.measureText(S.name).width + 30;
+  ctx.fillStyle = "rgba(23,50,79,.9)";
+  rr(ctx, player.x - nw/2, player.y - 128, nw, 38, 19); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(S.name, player.x, player.y - 108);
+}
+
+function drawMinimap(ctx){
+  /* 右上角留給「全螢幕」按鈕，小地圖排在它下方；橫幅矮畫面時再縮小一點 */
+  var mw = (view.cssW < 560 || view.cssH < 430) ? 122 : 176;
+  var mh = mw * WORLD_H / WORLD_W;
+  var mx = view.cssW - mw - 12, my = 70;
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,.88)";
+  rr(ctx, mx - 5, my - 5, mw + 10, mh + 10, 14); ctx.fill();
+  ctx.fillStyle = "#8fd07a"; rr(ctx, mx, my, mw, mh, 10); ctx.fill();
+  var sx = mw / WORLD_W, sy = mh / WORLD_H;
+  ctx.fillStyle = "#d95f43";
+  ctx.beginPath(); ctx.ellipse(mx + 760*sx, my + 730*sy, 660*sx, 350*sy, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#57b84c";
+  ctx.beginPath(); ctx.ellipse(mx + 760*sx, my + 730*sy, 500*sx, 252*sy, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#35c4f3"; rr(ctx, mx + 875*sx, my + 55*sy, 450*sx, 220*sy, 4); ctx.fill();
+  ctx.fillStyle = "#fff6df";
+  rr(ctx, mx + 70*sx, my + 55*sy, 360*sx, 220*sy, 4); ctx.fill();
+  rr(ctx, mx + 470*sx, my + 55*sy, 360*sx, 220*sy, 4); ctx.fill();
+  TASKS.forEach(function(t){
+    ctx.fillStyle = S.badges[t.id] ? "#f5b301" : t.color;
+    ctx.beginPath(); ctx.arc(mx + t.mapX*sx, my + t.mapY*sy, 4.2, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.stroke();
+  });
+  ctx.fillStyle = "#17324f";
+  ctx.beginPath(); ctx.arc(mx + player.x*sx, my + player.y*sy, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(mx + player.x*sx, my + player.y*sy, 3, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawMap(now){
+  fitMapCanvas();
+  var ctx = mctx;
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.fillStyle = "#69c24f";
+  ctx.fillRect(0, 0, view.cssW, view.cssH);
+  ctx.save();
+  ctx.scale(view.scale, view.scale);
+  ctx.translate(-view.camX, -view.camY);
+  drawWorld(ctx, now);
+  ctx.restore();
+  drawMinimap(ctx);
+}
+
+function blockedAt(x, y){
+  for(var i=0;i<BLOCKERS.length;i++){
+    var b = BLOCKERS[i];
+    if(x > b.x - 26 && x < b.x + b.w + 26 && y > b.y - 14 && y < b.y + b.h + 30) return true;
+  }
+  return false;
+}
+function showRefDialog(t){
+  var done = !!S.badges[t.id];
+  $("refBadge").textContent = t.doctor ? "小博士" : "裁判";
+  $("refName").textContent = t.ref + "・" + t.name + "挑戰";
+  $("refLine").textContent = t.line + (done
+    ? "（已完成 " + starsText(S.stars[t.id] || 0) + "，最佳 " + scoreText(t, S.best[t.id]) + "，可以再挑戰刷紀錄！）"
+    : "（" + t.starHint + "）");
+  $("refGo").textContent = done ? "再挑戰一次" : "開始挑戰";
+  $("refDialog").hidden = false;
+}
+$("refGo").addEventListener("click", function(){
+  if(player.nearId) openTask(player.nearId);
+});
+$("refLater").addEventListener("click", function(){
+  player.dismissId = player.nearId;
+  $("refDialog").hidden = true;
+  beep(440, 0.08, "triangle");
+});
+
+function updatePlayer(dt){
+  var vx = 0, vy = 0;
+  if(keys.left) vx -= 1;
+  if(keys.right) vx += 1;
+  if(keys.up) vy -= 1;
+  if(keys.down) vy += 1;
+  vx += joyVec.x; vy += joyVec.y;
+  if(vx === 0 && vy === 0 && player.target){
+    var dx = player.target.x - player.x, dy = player.target.y - player.y;
+    var d = Math.hypot(dx, dy);
+    if(d < 10) player.target = null;
+    else { vx = dx/d; vy = dy/d; }
+  }
+  var len = Math.hypot(vx, vy);
+  player.moving = len > 0.12;
+  if(player.moving){
+    var sp = 330 * Math.min(1, len);
+    var nx = player.x + vx/len * sp * dt;
+    var ny = player.y + vy/len * sp * dt;
+    if(!blockedAt(nx, player.y)) player.x = nx;
+    if(!blockedAt(player.x, ny)) player.y = ny;
+    player.phase += dt * 13;
+    if(Math.abs(vx) > 0.15) player.flip = vx < 0;
+  }
+  player.x = clamp(player.x, 46, WORLD_W - 46);
+  player.y = clamp(player.y, 60, WORLD_H - 46);
+  // 走近裁判？
+  var near = null, bestD = 112;
+  TASKS.forEach(function(t){
+    var d = Math.hypot(player.x - t.mapX, player.y - t.mapY);
+    if(d < bestD){ bestD = d; near = t; }
+  });
+  var nearId = near ? near.id : null;
+  if(nearId !== player.nearId){
+    player.nearId = nearId;
+    if(!nearId) player.dismissId = null;
+    if(near && player.dismissId !== nearId){
+      showRefDialog(near);
+      beep(880, 0.09, "triangle"); beep(1175, 0.11, "triangle", 0.09);
+    }else{
+      $("refDialog").hidden = true;
+    }
+  }
+}
+
+mapCanvas.addEventListener("pointerdown", function(e){
+  if(!$("taskOverlay").hidden) return;
+  var r = mapCanvas.getBoundingClientRect();
+  var p = {
+    x: view.camX + (e.clientX - r.left) / view.scale,
+    y: view.camY + (e.clientY - r.top) / view.scale
+  };
+  for(var i=0;i<TASKS.length;i++){
+    var t = TASKS[i];
+    if(Math.hypot(p.x - t.mapX, p.y - t.mapY) < 86){
+      if(player.nearId === t.id){
+        player.dismissId = null;
+        showRefDialog(t);
+      }else{
+        // 走到裁判面前
+        var dx = player.x - t.mapX, dy = player.y - t.mapY;
+        var d = Math.hypot(dx, dy) || 1;
+        player.target = { x: t.mapX + dx/d * 78, y: t.mapY + dy/d * 78 };
+        toast("走向「" + t.ref + "」…");
+      }
+      return;
+    }
+  }
+  var tx = clamp(p.x, 46, WORLD_W - 46), ty = clamp(p.y, 60, WORLD_H - 46);
+  if(blockedAt(tx, ty)) return;
+  player.target = { x: tx, y: ty };
+});
+
+/* 虛擬搖桿 */
+(function(){
+  var joy = $("joystick"), knob = $("joyKnob"), active = null;
+  function setKnob(dx,dy){
+    knob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
+  }
+  function handle(e){
+    var r = joy.getBoundingClientRect();
+    var dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+    var d = Math.hypot(dx,dy), max = 36;
+    if(d > max){ dx = dx/d*max; dy = dy/d*max; }
+    setKnob(dx,dy);
+    joyVec.x = dx/max; joyVec.y = dy/max;
+    if(Math.hypot(joyVec.x,joyVec.y) > 0.15) player.target = null;
+  }
+  joy.addEventListener("pointerdown", function(e){
+    active = e.pointerId; joy.setPointerCapture(active); handle(e); e.preventDefault();
+  });
+  joy.addEventListener("pointermove", function(e){ if(e.pointerId === active) handle(e); });
+  function end(e){
+    if(e.pointerId !== active) return;
+    active = null; joyVec.x = 0; joyVec.y = 0; setKnob(0,0);
+  }
+  joy.addEventListener("pointerup", end);
+  joy.addEventListener("pointercancel", end);
+})();
+
+/* 鍵盤 */
+var KEYMAP = {
+  ArrowLeft:"left", a:"left", A:"left",
+  ArrowRight:"right", d:"right", D:"right",
+  ArrowUp:"up", w:"up", W:"up",
+  ArrowDown:"down", s:"down", S:"down"
+};
+document.addEventListener("keydown", function(e){
+  var tag = (e.target && e.target.tagName) || "";
+  if(tag === "INPUT" || tag === "TEXTAREA") return;
+  if(!$("taskOverlay").hidden){
+    if(e.key === "Escape"){ closeTask(); return; }
+    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(e.key) >= 0) e.preventDefault();
+    if(e.repeat) return;
+    gameKey(e.key, true);
+    return;
+  }
+  if(!$("badgeOverlay").hidden){
+    if(e.key === "Escape") $("badgeOverlay").hidden = true;
+    return;
+  }
+  if($("gameScreen").hidden) return;
+  var dir = KEYMAP[e.key];
+  if(dir){ keys[dir] = true; player.target = null; e.preventDefault(); }
+  if((e.key === "Enter" || e.key === " " || e.key === "e" || e.key === "E") &&
+     player.nearId && !$("refDialog").hidden){
+    e.preventDefault();
+    openTask(player.nearId);
+  }
+});
+document.addEventListener("keyup", function(e){
+  var dir = KEYMAP[e.key];
+  if(dir) keys[dir] = false;
+  if(!$("taskOverlay").hidden) gameKey(e.key, false);
+});
+
+/* ---------------- 任務遊戲引擎 ---------------- */
+var gameCanvas = $("gameCanvas"), gctx = gameCanvas.getContext("2d");
+var G = null; // 目前遊戲狀態
+
+function setStatus(msg){ $("gameStatus").textContent = msg; }
+
+function openTask(id){
+  var t = taskById(id);
+  keys = {}; joyVec.x = 0; joyVec.y = 0;
+  $("refDialog").hidden = true;
+  G = { task:t, phase:"intro", t:0, finished:false };
+  $("taskIco").style.background = t.color;
+  $("taskIco").innerHTML = t.ico + "<small>" + t.icoSub + "</small>";
+  $("taskTitle").textContent = t.name + "・" + t.sub;
+  $("taskBest").textContent = "最佳成績：" + scoreText(t, S.best[t.id]) +
+    "　" + starsText(S.stars[t.id] || 0) + "　（" + t.starHint + "）";
+  $("taskRules").innerHTML = t.rules;
+  $("resultBox").hidden = true;
+  $("taskOverlay").hidden = false;
+  setStatus("準備好了嗎？按「開始挑戰」！");
+  renderControls();
+  document.body.style.overflow = "hidden";
+}
+function closeTask(){
+  if($("taskOverlay").hidden) return;
+  $("taskOverlay").hidden = true;
+  G = null;
+  document.body.style.overflow = "";
+  player.dismissId = player.nearId;
+  renderAll();
+  if(badgeCount() === TASKS.length && !S.celebrated) showCelebration();
+}
+gameCanvas.addEventListener("pointerdown", function(){
+  if(!G) return;
+  if(G.phase === "intro" || G.phase === "foul" || G.phase === "falseStart") pressAction("start", true);
+  else if(["jumprope","badminton","baseball","frisbee","soccer"].indexOf(G.task.id) >= 0)
+    pressAction("main", true);
+});
+$("taskClose").addEventListener("click", closeTask);
+$("backBtn").addEventListener("click", closeTask);
+$("againBtn").addEventListener("click", function(){ if(G) startGame(); });
+$("nextBtn").addEventListener("click", function(){
+  if(!G) return;
+  if(badgeCount() === TASKS.length && !S.celebrated){ closeTask(); return; }
+  var idx = TASKS.indexOf(G.task);
+  var next = null;
+  for(var i=1;i<=TASKS.length;i++){
+    var cand = TASKS[(idx+i) % TASKS.length];
+    if(!S.badges[cand.id]){ next = cand; break; }
+  }
+  closeTask();
+  if(next) toast("下一位是「" + next.ref + "」（" + next.name + "），看右上角小地圖，走到他身邊吧！");
+  else toast("16 枚徽章都集滿了，可以重玩刷更好成績！");
+});
+
+/* 控制按鈕 */
+function makeBtn(cls, html, action, hold){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = cls; b.innerHTML = html;
+  var last = 0;
+  b.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    last = performance.now();
+    b.classList.add("pressed");
+    pressAction(action, true);
+  });
+  function release(e){
+    b.classList.remove("pressed");
+    if(hold) pressAction(action, false);
+  }
+  b.addEventListener("pointerup", release);
+  b.addEventListener("pointercancel", release);
+  b.addEventListener("pointerleave", function(){ if(hold) release(); b.classList.remove("pressed"); });
+  b.addEventListener("click", function(){
+    // 鍵盤 Enter / 輔助點擊：pointerdown 已處理過就不要重複
+    if(performance.now() - last < 400) return;
+    pressAction(action, true);
+    if(hold) setTimeout(function(){ pressAction(action, false); }, 450);
+  });
+  b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  return b;
+}
+function renderControls(){
+  var box = $("gameControls"); box.innerHTML = "";
+  if(!G) return;
+  var id = G.task.id, ph = G.phase;
+  if(ph === "result"){ return; }
+  if(ph === "intro" || ph === "foul" || ph === "falseStart"){
+    var label = ph === "intro" ? "開始挑戰！" : "再試一次！";
+    box.appendChild(makeBtn("big-btn", label, "start"));
+    return;
+  }
+  if(id === "sprint60" || id === "sprint100" || (id === "longjump" && ph === "runup") ||
+     (id === "highjump" && ph === "runup") || id === "swimming"){
+    var limb = id === "swimming" ? "手" : "腳";
+    box.appendChild(makeBtn("foot-btn foot-left", "左" + limb + "<small>← 或 A</small>", "left"));
+    if(id === "longjump" || id === "highjump")
+      box.appendChild(makeBtn("big-btn", "起跳！<small style='display:block;font-size:14px'>空白鍵</small>", "main"));
+    if(id === "swimming")
+      box.appendChild(makeBtn("big-btn", "換氣<small style='display:block;font-size:14px'>綠色區時按</small>", "main"));
+    box.appendChild(makeBtn("foot-btn foot-right", "右" + limb + "<small>→ 或 D</small>", "right"));
+    return;
+  }
+  if(id === "highjump" && ph === "flying"){
+    box.appendChild(makeBtn("big-btn", "收腹過竿！", "main"));
+    return;
+  }
+  if(id === "quiz"){
+    if(ph === "question" && G.q){
+      G.q.opts.forEach(function(opt, i){
+        box.appendChild(makeBtn("choice-btn", "ABCD"[i] + ". " + opt, "choice" + i));
+      });
+    }
+    return;
+  }
+  if(id === "jumprope" || id === "badminton" || id === "baseball"){
+    var lbl = id === "jumprope" ? "跳！" : (id === "badminton" ? "揮拍！" : "揮棒！");
+    box.appendChild(makeBtn("big-btn", lbl + "<small style='display:block;font-size:14px'>空白鍵或點畫面也可以</small>", "main"));
+    return;
+  }
+  if(id === "basketball"){
+    if(ph === "charge") box.appendChild(makeBtn("big-btn charge-btn", "按住蓄力…放開定角度", "hold", true));
+    else if(ph === "angle") box.appendChild(makeBtn("big-btn", "投籃！", "main"));
+    return;
+  }
+  if(id === "frisbee"){
+    if(ph === "aim") box.appendChild(makeBtn("big-btn", "定方向", "main"));
+    else if(ph === "power") box.appendChild(makeBtn("big-btn", "定力道，擲出！", "main"));
+    return;
+  }
+  if(id === "soccer"){
+    if(ph === "aim") box.appendChild(makeBtn("big-btn", "定瞄準", "main"));
+    else if(ph === "power") box.appendChild(makeBtn("big-btn", "射門！", "main"));
+    return;
+  }
+  if(id === "tabletennis"){
+    box.appendChild(makeBtn("foot-btn foot-left", "◀ 左移<small>按住 ←</small>", "left", true));
+    box.appendChild(makeBtn("big-btn", "擊球！<small style='display:block;font-size:14px'>空白鍵</small>", "main"));
+    box.appendChild(makeBtn("foot-btn foot-right", "右移 ▶<small>按住 →</small>", "right", true));
+    return;
+  }
+  if(id === "relay"){
+    box.appendChild(makeBtn("big-btn", "交棒！", "main"));
+    return;
+  }
+  if(id === "longjump" && ph === "angle"){
+    box.appendChild(makeBtn("big-btn", "定角度！", "main"));
+    return;
+  }
+  if((id === "softball" || id === "shotput") && ph === "charge"){
+    box.appendChild(makeBtn("big-btn charge-btn", "按住蓄力…放開出手", "hold", true));
+    return;
+  }
+  if((id === "softball" || id === "shotput") && ph === "angle"){
+    box.appendChild(makeBtn("big-btn", id === "softball" ? "出手！" : "推球！", "main"));
+    return;
+  }
+}
+
+function gameKey(key, down){
+  if(!G) return;
+  if(G.task.id === "tabletennis" &&
+     (key === "ArrowLeft" || key === "ArrowRight" || key === "a" || key === "A" || key === "d" || key === "D")){
+    pressAction(key === "ArrowLeft" || key === "a" || key === "A" ? "left" : "right", down);
+    return;
+  }
+  if(key === "ArrowLeft" || key === "a" || key === "A"){ if(down) pressAction("left", true); }
+  else if(key === "ArrowRight" || key === "d" || key === "D"){ if(down) pressAction("right", true); }
+  else if(key === " " || key === "Enter"){
+    var id = G.task.id;
+    if((id === "softball" || id === "shotput" || id === "basketball") && G.phase === "charge"){
+      pressAction("hold", down);
+    }else if(down){
+      if(G.phase === "intro" || G.phase === "foul" || G.phase === "falseStart") pressAction("start", true);
+      else if(G.phase === "result"){ /* 結果畫面用按鈕 */ }
+      else pressAction("main", true);
+    }
+  }
+}
+
+/* 開始 / 重開一局 */
+function startGame(){
+  var t = G.task;
+  $("resultBox").hidden = true;
+  G = { task:t, phase:"intro", t:0, finished:false, phaseT:0 };
+  var id = t.id;
+  if(id === "sprint60"){
+    G.phase = "countdown"; G.count = 3; G.countT = 0;
+    G.dist = 0; G.vel = 0; G.lastFoot = null; G.time = 0; G.steps = 0;
+    setStatus("各就位…倒數開始，準備衝刺！");
+    beep(440,0.15,"square");
+  }else if(id === "sprint100"){
+    G.phase = "ready"; G.readyStage = 0; G.readyT = 0;
+    G.waitFor = 1.1 + Math.random()*1.6;
+    G.dist = 0; G.vel = 0; G.lastFoot = null; G.time = 0; G.steps = 0; G.reaction = null;
+    setStatus("各就位…");
+    beep(440,0.15,"square");
+  }else if(id === "relay"){
+    G.phase = "running"; G.leg = 0; G.prog = 0; G.points = 0;
+    G.legTime = 2.5; G.handoffs = []; G.flash = ""; G.flashT = 0; G.pauseT = 0;
+    setStatus("第 1 棒出發！跑進黃色接力區時按「交棒！」");
+    beep(784,0.18,"triangle");
+  }else if(id === "longjump"){
+    G.phase = "runup"; G.pos = 0; G.speed = 2.6; G.lastFoot = null; G.steps = 0;
+    G.angle = 20; G.angleDir = 1; G.jumpT = 0; G.distance = null; G.takeoff = null;
+    setStatus("左右腳輪流點加速，跑到起跳板前按「起跳！」");
+  }else if(id === "softball" || id === "shotput"){
+    G.phase = "charge"; G.power = 0; G.holding = false; G.held = false;
+    G.angle = 10; G.angleDir = 1; G.dir = -30; G.dirDir = 1;
+    G.flyT = 0; G.distance = null;
+    setStatus(id === "softball" ? "按住按鈕蓄力，力量越滿丟越遠！" : "按住按鈕蓄力，準備推鉛球！");
+  }else if(id === "highjump"){
+    G.phase = "runup"; G.pos = 0; G.speed = 2.6; G.lastFoot = null; G.steps = 0;
+    G.flyT = 0; G.archAt = null; G.height = null; G.takeoff = null;
+    setStatus("左右腳輪流點加速，跑到起跳區按「起跳！」");
+  }else if(id === "quiz"){
+    var pool = QUIZ_POOL.slice();
+    for(var qi = pool.length - 1; qi > 0; qi--){
+      var qj = Math.floor(Math.random() * (qi + 1));
+      var tmp = pool[qi]; pool[qi] = pool[qj]; pool[qj] = tmp;
+    }
+    G.questions = pool.slice(0, 8);
+    G.qIndex = 0; G.correct = 0; G.phase = "question"; G.q = G.questions[0];
+    G.picked = null; G.feedT = 0;
+    setStatus("第 1 題，選出正確答案！");
+  }else if(id === "jumprope"){
+    G.phase = "jumping"; G.cycle = 0; G.period = 1.05; G.count = 0;
+    G.misses = 0; G.jumped = false; G.flash = ""; G.flashT = 0; G.jumpAnim = 0;
+    setStatus("繩子到腳下、進入綠色區時按「跳！」");
+    beep(784,0.15,"triangle");
+  }else if(id === "basketball"){
+    G.phase = "charge"; G.ball = 1; G.score = 0; G.power = 0;
+    G.holding = false; G.angle = 20; G.angleDir = 1; G.flyT = 0; G.shot = null;
+    setStatus("第 1 顆球：按住蓄力，放開後定角度投籃！");
+  }else if(id === "frisbee"){
+    G.phase = "aim"; G.throwN = 1; G.score = 0; G.dir = -30; G.dirDir = 1;
+    G.power = 0; G.powerDir = 1; G.flyT = 0; G.land = null; G.lastPts = null;
+    setStatus("第 1 擲：瞄準線到中間時按「定方向」");
+  }else if(id === "badminton"){
+    G.phase = "rally"; G.dir = "in"; G.t2 = 0; G.dur = 1.25;
+    G.hits = 0; G.lives = 3; G.whiffT = 0; G.flash = ""; G.flashT = 0; G.swingT = 0;
+    setStatus("球來了！進入綠色擊球區時按「揮拍！」");
+  }else if(id === "tabletennis"){
+    G.phase = "rally"; G.paddleX = 480; G.moveL = false; G.moveR = false;
+    G.ballT = 0; G.ballDur = 1.35; G.ballFromX = 480; G.ballToX = 480;
+    G.hits = 0; G.lives = 3; G.flash = ""; G.flashT = 0; G.swingT = 0;
+    setStatus("左右移動球拍，球進綠色區時按「擊球！」");
+  }else if(id === "baseball"){
+    G.phase = "pitch"; G.ball = 1; G.score = 0; G.pitchT = 0;
+    G.pitchDur = 1.25; G.swing = null; G.flash = ""; G.flashT = 0; G.waitT = 0.7;
+    setStatus("第 1 顆球：圓圈重疊的瞬間揮棒！");
+  }else if(id === "swimming"){
+    G.phase = "running"; G.dist = 0; G.vel = 0; G.lastHand = null;
+    G.time = 0; G.strokes = 0; G.breath = 0; G.breathMsg = ""; G.breathMsgT = 0;
+    setStatus("出發！左右手輪流划水，游完 25 公尺！");
+    beep(1047,0.25,"square");
+  }else if(id === "soccer"){
+    G.phase = "aim"; G.shot = 1; G.score = 0; G.aimT = Math.random() * 6;
+    G.aimX = 480; G.aimY = 250; G.power = 0; G.powerDir = 1;
+    G.flyT = 0; G.keeperX = 480; G.result1 = null;
+    setStatus("第 1 球：瞄準點到角落時按「定瞄準」");
+  }
+  renderControls();
+}
+
+function pressAction(action, down){
+  if(!G) return;
+  var id = G.task.id, ph = G.phase;
+  if(action === "start"){
+    if(ph === "intro" || ph === "foul" || ph === "falseStart") startGame();
+    return;
+  }
+  if(id === "sprint60" || id === "sprint100"){
+    if(action !== "left" && action !== "right" && action !== "main") return;
+    var foot = action === "main" ? (G.lastFoot === "left" ? "right" : "left") : action;
+    if(id === "sprint100" && ph === "ready"){
+      G.phase = "falseStart";
+      setStatus("搶跑了！要等綠燈「跑！」亮起才可以出發，再試一次。");
+      beep(196,0.4,"sawtooth");
+      renderControls();
+      return;
+    }
+    if(ph !== "running") return;
+    stepFoot(foot);
+    return;
+  }
+  if(id === "relay"){
+    if(action === "main" && ph === "running" && G.pauseT <= 0) doHandoff(false);
+    return;
+  }
+  if(id === "longjump"){
+    if(ph === "runup"){
+      if(action === "left" || action === "right"){
+        if(G.lastFoot !== action){
+          G.lastFoot = action; G.steps++;
+          G.speed = Math.min(9.2, G.speed + 0.75);
+          beep(action === "left" ? 520 : 620, 0.05, "triangle");
+        }
+      }else if(action === "main"){
+        if(G.pos > 22){
+          foulJump();
+        }else{
+          G.phase = "angle"; G.takeoff = G.pos; G.angle = 12; G.angleDir = 1;
+          setStatus("起跳！角度針跑到 40 度附近時按「定角度！」");
+          beep(880,0.12,"triangle");
+          renderControls();
+        }
+      }
+    }else if(ph === "angle" && action === "main"){
+      var angleFactor = 1 - Math.abs(G.angle - 40) / 58;
+      var d = G.speed * 0.44 * angleFactor - (22 - G.takeoff) * 0.5;
+      G.distance = clamp(d, 0.7, 6.4);
+      G.phase = "flying"; G.flyT = 0;
+      setStatus("飛出去了…");
+      renderControls();
+    }
+    return;
+  }
+  if(id === "softball" || id === "shotput"){
+    if(ph === "charge" && action === "hold"){
+      if(down){
+        G.holding = true; G.held = true;
+      }else if(G.holding){
+        G.holding = false;
+        G.phase = "angle";
+        if(id === "softball"){ G.angle = 8; G.angleDir = 1; setStatus("力量 " + Math.round(G.power) + "！角度到 42 度附近按「出手！」"); }
+        else { G.dir = -32; G.dirDir = 1; setStatus("力量 " + Math.round(G.power) + "！方向針到中間按「推球！」"); }
+        beep(880,0.1,"triangle");
+        renderControls();
+      }
+    }else if(ph === "angle" && action === "main"){
+      if(id === "softball"){
+        var f = 1 - Math.abs(G.angle - 42) / 72;
+        G.distance = clamp((6 + G.power * 0.38) * f, 2, 46);
+        G.phase = "flying"; G.flyT = 0;
+        setStatus("壘球飛出去了…");
+      }else{
+        if(Math.abs(G.dir) > 17.5){
+          G.phase = "foul";
+          setStatus("球落在扇形區外，犯規！方向針要在綠色區裡推球，再試一次。");
+          beep(196,0.4,"sawtooth");
+        }else{
+          var f2 = 1 - Math.abs(G.dir) / 95;
+          G.distance = clamp((3 + G.power * 0.09) * f2, 1.5, 12.5);
+          G.phase = "flying"; G.flyT = 0;
+          setStatus("鉛球推出去了…");
+        }
+      }
+      renderControls();
+    }
+    return;
+  }
+  if(id === "highjump"){
+    if(ph === "runup"){
+      if(action === "left" || action === "right"){
+        if(G.lastFoot !== action){
+          G.lastFoot = action; G.steps++;
+          G.speed = Math.min(9.2, G.speed + 0.75);
+          beep(action === "left" ? 520 : 620, 0.05, "triangle");
+        }
+      }else if(action === "main"){
+        if(G.pos > 20){
+          G.phase = "foul";
+          setStatus("跑過起跳區，踩線犯規！要在起跳區裡起跳，再試一次。");
+          beep(196,0.4,"sawtooth");
+          renderControls();
+        }else{
+          G.phase = "flying"; G.flyT = 0; G.takeoff = G.pos; G.archAt = null;
+          setStatus("起跳！飛到橫竿上方時按「收腹過竿！」");
+          beep(880,0.12,"triangle");
+          renderControls();
+        }
+      }
+    }else if(ph === "flying" && action === "main" && G.archAt == null){
+      G.archAt = G.flyT;
+      beep(1047,0.12,"triangle");
+      setStatus("收腹！身體越過橫竿…");
+      renderControls();
+    }
+    return;
+  }
+  if(id === "quiz"){
+    if(ph === "question" && action.indexOf("choice") === 0){
+      var pick = parseInt(action.slice(6), 10);
+      G.picked = pick;
+      G.phase = "feedback"; G.feedT = 0;
+      if(pick === G.q.a){
+        G.correct++;
+        setStatus("答對了！" + G.q.why);
+        beep(988,0.16,"triangle"); beep(1319,0.2,"triangle",0.12);
+      }else{
+        setStatus("答錯了，正確答案是「" + G.q.opts[G.q.a] + "」。" + G.q.why);
+        beep(330,0.3,"sawtooth");
+      }
+      renderControls();
+    }
+    return;
+  }
+  if(id === "jumprope"){
+    if(action === "main" && ph === "jumping"){
+      var cyc = G.cycle;
+      if(cyc >= 0.36 && cyc <= 0.64 && !G.jumped){
+        G.jumped = true; G.count++; G.jumpAnim = 1;
+        G.flash = (cyc >= 0.45 && cyc <= 0.57) ? "完美！" : "跳過去了！";
+        G.flashT = 0.55;
+        beep(880 + Math.min(400, G.count * 12), 0.09, "triangle");
+        setStatus("連續 " + G.count + " 下！絆到 " + G.misses + " / 3 次");
+      }else if(!G.jumped){
+        ropeMiss(cyc < 0.36 ? "太早跳了，繩子還沒到！" : "太晚了，繩子已經過去了！");
+      }
+    }
+    return;
+  }
+  if(id === "basketball"){
+    if(ph === "charge" && action === "hold"){
+      if(down){ G.holding = true; }
+      else if(G.holding){
+        G.holding = false;
+        G.phase = "angle"; G.angle = 18; G.angleDir = 1;
+        setStatus("力量 " + Math.round(G.power) + "！角度到綠色區按「投籃！」");
+        beep(880,0.1,"triangle");
+        renderControls();
+      }
+    }else if(ph === "angle" && action === "main"){
+      var errP = (G.power - 72) / 28, errA = (G.angle - 52) / 16;
+      var err = Math.sqrt(errP*errP + errA*errA);
+      var pts = err < 0.32 ? 3 : (err < 0.78 ? 2 : 0);
+      G.shot = { pts:pts, err:err, short: G.power < 72 };
+      G.score += pts;
+      G.phase = "flying"; G.flyT = 0;
+      setStatus(pts === 3 ? "空心進球！+3 分" : (pts === 2 ? "進球！+2 分" : "沒進，再接再厲！"));
+      beep(pts ? 988 : 392, 0.18, "triangle");
+      renderControls();
+    }
+    return;
+  }
+  if(id === "frisbee"){
+    if(action !== "main") return;
+    if(ph === "aim"){
+      G.phase = "power"; G.power = 0; G.powerDir = 1;
+      setStatus("方向定好了！力道條到綠色區按「定力道」");
+      beep(880,0.1,"triangle");
+      renderControls();
+    }else if(ph === "power"){
+      var offX = G.dir * 4.6;                    // 方向誤差
+      var offY = (68 - G.power) * 3.4;           // 力道誤差（太小飛不到、太大飛過頭）
+      var distC = Math.hypot(offX, offY);
+      var fpts = distC < 26 ? 10 : (distC < 58 ? 7 : (distC < 96 ? 4 : (distC < 140 ? 1 : 0)));
+      G.land = { x: 700 + offX, y: 300 + offY };
+      G.lastPts = fpts;
+      G.score += fpts;
+      G.phase = "flying"; G.flyT = 0;
+      setStatus(fpts >= 7 ? "擲得超準！+" + fpts + " 分" : (fpts > 0 ? "落在目標圈裡，+" + fpts + " 分" : "飛出目標圈了，0 分"));
+      beep(fpts ? 988 : 392, 0.16, "triangle");
+      renderControls();
+    }
+    return;
+  }
+  if(id === "badminton"){
+    if(action === "main" && ph === "rally" && G.dir === "in" && G.whiffT <= 0){
+      var bt = G.t2 / G.dur;
+      if(bt >= 0.70 && bt <= 0.97){
+        G.hits++; G.dir = "out"; G.t2 = 0; G.dur = 0.55; G.swingT = 1;
+        G.flash = bt >= 0.80 && bt <= 0.92 ? "完美回擊！" : "打回去了！";
+        G.flashT = 0.6;
+        beep(1175,0.1,"triangle");
+        setStatus("連續 " + G.hits + " 拍！生命 " + G.lives + " 條");
+      }else{
+        G.whiffT = 0.45; G.swingT = 1;
+        setStatus(bt < 0.70 ? "太早揮拍，揮空了！等球進綠色區。" : "太晚了！");
+        beep(330,0.14,"sawtooth");
+      }
+    }
+    return;
+  }
+  if(id === "tabletennis"){
+    if(action === "left") G.moveL = down;
+    else if(action === "right") G.moveR = down;
+    else if(action === "main" && down && ph === "rally"){
+      G.swingT = 1;
+      var ballX = G.ballFromX + (G.ballToX - G.ballFromX) * (G.ballT / G.ballDur);
+      var inZone = G.ballT / G.ballDur >= 0.72 && G.ballT / G.ballDur <= 1.0;
+      if(inZone && Math.abs(ballX - G.paddleX) < 78){
+        G.hits++;
+        G.flash = Math.abs(ballX - G.paddleX) < 34 ? "漂亮回擊！" : "打回去了！";
+        G.flashT = 0.6;
+        beep(1319,0.08,"triangle");
+        setStatus("連續 " + G.hits + " 球！生命 " + G.lives + " 條");
+        nextTableBall();
+      }else{
+        setStatus(inZone ? "球拍沒對準球！" : "太早擊球，等球進綠色區！");
+        beep(330,0.12,"sawtooth");
+      }
+    }
+    return;
+  }
+  if(id === "baseball"){
+    if(action === "main" && ph === "pitch" && G.waitT <= 0 && !G.swing){
+      var pt2 = G.pitchT / G.pitchDur;
+      var diff = Math.abs(pt2 - 0.92);
+      var bpts = diff < 0.055 ? 4 : (diff < 0.13 ? 2 : (diff < 0.20 ? 1 : 0));
+      var label = bpts === 4 ? "全壘打！！+4 分" : (bpts === 2 ? "安打！+2 分" :
+        (bpts === 1 ? "界外球，+1 分" : (pt2 < 0.92 ? "揮太早了，揮棒落空！" : "揮太晚了！")));
+      G.swing = { pts:bpts, label:label };
+      G.score += bpts;
+      G.flash = label; G.flashT = 1.0;
+      setStatus(label + "（總分 " + G.score + "）");
+      beep(bpts === 4 ? 1568 : (bpts ? 988 : 330), 0.22, "triangle");
+      if(bpts === 4) fanfare();
+    }
+    return;
+  }
+  if(id === "swimming"){
+    if(action === "left" || action === "right"){
+      if(G.lastHand === action){
+        setStatus("要左右手輪流划喔！現在換" + (action === "left" ? "右" : "左") + "手。");
+        return;
+      }
+      G.lastHand = action; G.strokes++;
+      G.vel = Math.min(2.6, G.vel + 0.34);
+      beep(action === "left" ? 520 : 620, 0.05, "sine");
+    }else if(action === "main"){
+      if(G.breath >= 0.72 && G.breath <= 1.0){
+        G.vel = Math.min(2.9, G.vel + 0.45);
+        G.breathMsg = "換氣成功，加速！";
+        beep(1047,0.12,"sine");
+      }else{
+        G.vel = Math.max(0.4, G.vel - 0.3);
+        G.breathMsg = "換氣時機不對，慢下來了…";
+        beep(392,0.16,"sine");
+      }
+      G.breath = 0; G.breathMsgT = 1.1;
+    }
+    return;
+  }
+  if(id === "soccer"){
+    if(action !== "main") return;
+    if(ph === "aim"){
+      G.phase = "power"; G.power = 0; G.powerDir = 1;
+      setStatus("瞄準好了！力道條到綠色區按「射門！」");
+      beep(880,0.1,"triangle");
+      renderControls();
+    }else if(ph === "power"){
+      var inGoal = G.aimX > 268 && G.aimX < 692 && G.aimY > 128 && G.aimY < 392;
+      var corner = inGoal && (Math.abs(G.aimX - 480) > 150) && (G.aimY < 215 || G.aimY > 335);
+      // 守門員撲向瞄準點附近，力道越小越容易被撲到
+      var diveErr = (Math.random() - 0.5) * (60 + G.power * 2.6);
+      G.keeperX = clamp(G.aimX + diveErr, 300, 660);
+      var saved = inGoal && Math.abs(G.keeperX - G.aimX) < 78 && G.power < 82;
+      var spts = !inGoal ? 0 : (saved ? 0 : (corner ? 3 : 2));
+      G.result1 = { pts:spts, inGoal:inGoal, saved:saved, corner:corner };
+      G.score += spts;
+      G.phase = "flying"; G.flyT = 0;
+      setStatus(!inGoal ? "踢偏了，球飛出球門！" :
+        (saved ? "被守門員撲出去了！" : (corner ? "死角進球！+3 分" : "進球！+2 分")));
+      beep(spts ? 988 : 392, 0.2, "triangle");
+      if(spts === 3) fanfare();
+      renderControls();
+    }
+    return;
+  }
+}
+
+function ropeMiss(msg){
+  G.misses++; G.jumped = true; G.flash = "絆到了！"; G.flashT = 0.7;
+  beep(262,0.3,"sawtooth");
+  if(G.misses >= 3){
+    finishGame(G.count, "連續跳了 " + G.count + " 下，絆到 3 次結束。");
+  }else{
+    setStatus(msg + "絆到 " + G.misses + " / 3 次，繼續加油！");
+  }
+}
+function nextTableBall(){
+  G.ballT = 0;
+  G.ballDur = Math.max(0.78, 1.35 - G.hits * 0.035);
+  G.ballFromX = 300 + Math.random() * 360;
+  G.ballToX = 190 + Math.random() * 580;
+}
+function stepFoot(foot){
+  if(G.lastFoot === foot){
+    setStatus("要左右換腳喔！現在換" + (foot === "left" ? "右" : "左") + "腳。");
+    return;
+  }
+  G.lastFoot = foot; G.steps++;
+  G.vel = Math.min(10.6, G.vel + 1.35);
+  beep(foot === "left" ? 520 : 620, 0.045, "triangle");
+}
+function foulJump(){
+  G.phase = "foul";
+  setStatus("踩過起跳線，犯規！要在紅線前起跳，再試一次。");
+  beep(196,0.4,"sawtooth");
+  renderControls();
+}
+function doHandoff(auto){
+  var p = G.prog, pts, label;
+  if(auto){ pts = 10; label = "太晚了，差點掉棒！"; }
+  else if(p >= 0.76 && p <= 0.87){ pts = 100; label = "完美交棒！"; }
+  else if(p >= 0.68 && p < 0.76 || p > 0.87 && p <= 0.92){ pts = 70; label = "交棒成功！"; }
+  else if(p >= 0.55 && p < 0.68){ pts = 40; label = "太早交棒，慢了一點。"; }
+  else { pts = 15; label = "交棒太早，隊友還沒準備好！"; }
+  G.points += pts;
+  G.handoffs.push(pts);
+  G.flash = label + " +" + pts + " 分";
+  G.flashT = 1.1;
+  beep(pts >= 70 ? 988 : 440, 0.16, "triangle");
+  if(G.leg >= 3){
+    var total = 56 - G.points * 0.02;
+    finishGame(Math.round(total * 100) / 100,
+      "四棒交棒總分 " + G.points + " / 400 分。");
+  }else{
+    G.leg++; G.prog = 0;
+    G.legTime = clamp(2.5 - (pts - 55) * 0.004, 2.15, 2.85);
+    G.pauseT = 0.55;
+    setStatus("第 " + (G.leg + 1) + " 棒接棒出發！");
+  }
+}
+
+/* 結算 */
+function starsFor(task, v){
+  if(task.better === "low") return v <= task.starAt[0] ? 3 : (v <= task.starAt[1] ? 2 : 1);
+  return v >= task.starAt[0] ? 3 : (v >= task.starAt[1] ? 2 : 1);
+}
+function finishGame(score, extra){
+  if(G.finished) return;
+  G.finished = true;
+  G.phase = "result";
+  var t = G.task;
+  var stars = starsFor(t, score);
+  var firstTime = !S.badges[t.id];
+  var prevBest = S.best[t.id];
+  var improved = prevBest == null ||
+    (t.better === "low" ? score < prevBest : score > prevBest);
+  if(improved) S.best[t.id] = score;
+  S.stars[t.id] = Math.max(S.stars[t.id] || 0, stars);
+  S.badges[t.id] = true;
+  var xpGain = firstTime ? 25 + stars * 10 : (improved ? 15 : 5);
+  var lvBefore = levelOf(S.xp);
+  S.xp += xpGain;
+  var lvAfter = levelOf(S.xp);
+  var unlocked = COLORS.filter(function(c){ return c.unlock === lvAfter && lvAfter > lvBefore; });
+
+  $("resultStars").textContent = starsText(stars);
+  $("resultScore").textContent = t.name + "成績：" + fmt(score, t.dec == null ? 2 : t.dec) + " " + t.unit;
+  var lines = [];
+  if(extra) lines.push(extra);
+  lines.push(firstTime ? "得到「" + t.name + "徽章」！" : (improved ? "新紀錄！比之前更好了！" : "完成挑戰！"));
+  lines.push("經驗值 +" + xpGain + "（目前 Lv." + lvAfter + " " + LEVELS[lvAfter-1].title + "）");
+  if(lvAfter > lvBefore) lines.push("升級了！現在是 Lv." + lvAfter + "！");
+  unlocked.forEach(function(c){ lines.push("解鎖新球衣顏色：「" + c.name + "」"); });
+  lines.push("徽章收集 " + badgeCount() + " / " + TASKS.length + (badgeCount() === TASKS.length ? "，全部集滿了！" : ""));
+  $("resultText").innerHTML = lines.join("<br>");
+  $("nextBtn").textContent = badgeCount() === TASKS.length && !S.celebrated ? "領取冠軍獎盃" : "找下一位裁判";
+  $("resultBox").hidden = false;
+  setStatus(stars === 3 ? "太強了，3 星滿分表現！" : "挑戰完成！");
+  renderControls();
+  renderAll();
+  fanfare();
+}
+
+/* 慶祝畫面 */
+function showCelebration(){
+  S.celebrated = true;
+  $("celebrateText").textContent = S.name + "（" + S.grade + (S.seat ? " " + S.seat + " 號" : "") +
+    "）完成了田徑、球類、游泳、跳繩和運動規則等全部 16 個挑戰，集滿 16 枚徽章，升級到 Lv." +
+    levelOf(S.xp) + "「" + LEVELS[levelOf(S.xp)-1].title + "」，是龍安運動小冠軍！";
+  var box = $("celebrateBadges"); box.innerHTML = "";
+  TASKS.forEach(function(t){
+    var d = document.createElement("div");
+    d.className = "medal"; d.textContent = t.ico; d.title = t.name + "徽章";
+    box.appendChild(d);
+  });
+  var modal = $("celebrateOverlay").querySelector(".modal");
+  modal.querySelectorAll(".confetti").forEach(function(n){ n.remove(); });
+  var cols = ["#e63946","#ffc531","#1d7fe0","#2a9d4a","#ef5da8","#7b2dbe"];
+  for(var i=0;i<70;i++){
+    var c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random()*100 + "%";
+    c.style.background = cols[i % cols.length];
+    c.style.animationDuration = (2.2 + Math.random()*2.2) + "s";
+    c.style.animationDelay = (Math.random()*0.9) + "s";
+    modal.appendChild(c);
+  }
+  $("celebrateOverlay").hidden = false;
+  fanfare(); setTimeout(fanfare, 550);
+}
+$("keepPlayingBtn").addEventListener("click", function(){
+  $("celebrateOverlay").hidden = true;
+  renderAll();
+});
+
+/* ---------------- 遊戲更新 ---------------- */
+function updateGame(dt){
+  if(!G) return;
+  G.t += dt;
+  var id = G.task.id, ph = G.phase;
+
+  if(id === "sprint60" || id === "sprint100"){
+    var goal = id === "sprint60" ? 60 : 100;
+    if(ph === "countdown"){
+      G.countT += dt;
+      if(G.countT >= 0.85){
+        G.countT = 0; G.count--;
+        if(G.count <= 0){
+          G.phase = "running"; G.time = 0;
+          setStatus("跑！左右腳輪流快速點！");
+          beep(1047,0.3,"square");
+        }else beep(440,0.15,"square");
+      }
+    }else if(ph === "ready"){
+      G.readyT += dt;
+      if(G.readyStage === 0 && G.readyT >= 1.0){
+        G.readyStage = 1; G.readyT = 0;
+        setStatus("預備…專心等綠燈，不要搶跑！");
+        beep(440,0.15,"square");
+      }else if(G.readyStage === 1 && G.readyT >= G.waitFor){
+        G.phase = "running"; G.time = 0; G.goAt = performance.now();
+        setStatus("跑！左右腳輪流快速點！");
+        beep(1047,0.3,"square");
+      }
+    }else if(ph === "running"){
+      G.time += dt;
+      if(id === "sprint100" && G.reaction == null && G.steps > 0)
+        G.reaction = G.time;
+      G.vel = Math.max(0, G.vel - G.vel * 0.55 * dt - 0.25 * dt);
+      G.dist += G.vel * dt;
+      if(G.dist >= goal){
+        G.dist = goal;
+        var extra = id === "sprint100" && G.reaction != null
+          ? "起跑反應約 " + fmt(G.reaction) + " 秒，反應越快總成績越好。" : "";
+        finishGame(Math.round(G.time * 100) / 100, extra);
+      }
+    }
+  }
+  else if(id === "relay" && ph === "running"){
+    if(G.flashT > 0) G.flashT -= dt;
+    if(G.pauseT > 0){ G.pauseT -= dt; }
+    else{
+      G.prog += dt / G.legTime;
+      if(G.prog >= 0.97){ G.prog = 0.97; doHandoff(true); }
+    }
+  }
+  else if(id === "longjump"){
+    if(ph === "runup"){
+      G.speed = Math.max(2.2, G.speed - 0.55 * dt);
+      G.pos += G.speed * dt;
+      if(G.pos > 22.6){ G.pos = 22.6; foulJump(); }
+    }else if(ph === "angle"){
+      G.angle += G.angleDir * 62 * dt;
+      if(G.angle > 58){ G.angle = 58; G.angleDir = -1; }
+      if(G.angle < 10){ G.angle = 10; G.angleDir = 1; }
+      G.jumpT += dt;
+      if(G.jumpT > 2.4){ // 太久沒定角度，自動用目前角度
+        pressAction("main", true);
+      }
+    }else if(ph === "flying"){
+      G.flyT += dt;
+      if(G.flyT >= 1.15)
+        finishGame(Math.round(G.distance * 100) / 100,
+          "起跳角度 " + Math.round(G.angle) + " 度，助跑速度 " + fmt(G.speed,1) + " 公尺/秒。");
+    }
+  }
+  else if(id === "softball" || id === "shotput"){
+    if(ph === "charge" && G.holding){
+      G.power = Math.min(100, G.power + dt * 72);
+      if(G.power >= 100 && !G.maxBeeped){ G.maxBeeped = true; beep(1319,0.18,"triangle"); }
+    }else if(ph === "angle"){
+      if(id === "softball"){
+        G.angle += G.angleDir * 68 * dt;
+        if(G.angle > 66){ G.angle = 66; G.angleDir = -1; }
+        if(G.angle < 6){ G.angle = 6; G.angleDir = 1; }
+      }else{
+        G.dir += G.dirDir * 58 * dt;
+        if(G.dir > 34){ G.dir = 34; G.dirDir = -1; }
+        if(G.dir < -34){ G.dir = -34; G.dirDir = 1; }
+      }
+    }else if(ph === "flying"){
+      G.flyT += dt;
+      var dur = id === "softball" ? 1.5 : 1.1;
+      if(G.flyT >= dur){
+        if(id === "softball")
+          finishGame(Math.round(G.distance * 100) / 100,
+            "出手角度 " + Math.round(G.angle) + " 度，力量 " + Math.round(G.power) + "。");
+        else
+          finishGame(Math.round(G.distance * 100) / 100,
+            "球落在扇形區內，力量 " + Math.round(G.power) + "。");
+      }
+    }
+  }
+  else if(id === "highjump"){
+    if(ph === "runup"){
+      G.speed = Math.max(2.2, G.speed - 0.55 * dt);
+      G.pos += G.speed * dt;
+      if(G.pos > 20.6){
+        G.pos = 20.6; G.phase = "foul";
+        setStatus("跑過起跳區，踩線犯規！要在起跳區裡起跳，再試一次。");
+        beep(196,0.4,"sawtooth");
+        renderControls();
+      }
+    }else if(ph === "flying"){
+      G.flyT += dt;
+      if(G.flyT >= 1.25){
+        var archDiff = G.archAt == null ? 0.45 : Math.abs(G.archAt - 0.62);
+        var takeoffBonus = 1 - Math.abs((G.takeoff || 0) - 19.2) / 14;
+        var hgt = 0.62 + G.speed * 0.055 + takeoffBonus * 0.16 - archDiff * 0.55;
+        G.height = clamp(Math.round(hgt * 100) / 100, 0.6, 1.55);
+        var knocked = archDiff > 0.30;
+        finishGame(G.height,
+          (knocked ? "身體碰到橫竿，竿子晃了一下！" : "漂亮過竿，竿子穩穩的！") +
+          "助跑速度 " + fmt(G.speed,1) + " 公尺/秒。");
+      }
+    }
+  }
+  else if(id === "quiz" && ph === "feedback"){
+    G.feedT += dt;
+    if(G.feedT >= 3.4){
+      G.qIndex++;
+      if(G.qIndex >= G.questions.length){
+        finishGame(G.correct, "8 題答對了 " + G.correct + " 題，你是運動規則小達人！");
+      }else{
+        G.q = G.questions[G.qIndex];
+        G.picked = null;
+        G.phase = "question";
+        setStatus("第 " + (G.qIndex + 1) + " 題（已答對 " + G.correct + " 題）");
+        renderControls();
+      }
+    }
+  }
+  else if(id === "jumprope" && ph === "jumping"){
+    if(G.flashT > 0) G.flashT -= dt;
+    if(G.jumpAnim > 0) G.jumpAnim = Math.max(0, G.jumpAnim - dt * 3.2);
+    G.period = Math.max(0.66, 1.05 - G.count * 0.013);
+    G.cycle += dt / G.period;
+    if(G.cycle >= 1){
+      G.cycle -= 1;
+      if(!G.jumped){
+        ropeMiss("忘記跳了，繩子絆到腳！");
+        if(G.phase !== "jumping") return;
+      }
+      G.jumped = false;
+    }
+  }
+  else if(id === "basketball"){
+    if(ph === "charge" && G.holding){
+      G.power = Math.min(100, G.power + dt * 78);
+    }else if(ph === "angle"){
+      G.angle += G.angleDir * 66 * dt;
+      if(G.angle > 72){ G.angle = 72; G.angleDir = -1; }
+      if(G.angle < 16){ G.angle = 16; G.angleDir = 1; }
+    }else if(ph === "flying"){
+      G.flyT += dt;
+      if(G.flyT >= 1.25){
+        if(G.ball >= 8){
+          finishGame(G.score, "8 顆球投完，總共 " + G.score + " 分。");
+        }else{
+          G.ball++; G.phase = "charge"; G.power = 0; G.shot = null;
+          setStatus("第 " + G.ball + " 顆球（目前 " + G.score + " 分）：按住蓄力！");
+          renderControls();
+        }
+      }
+    }
+  }
+  else if(id === "frisbee"){
+    if(ph === "aim"){
+      G.dir += G.dirDir * 52 * dt;
+      if(G.dir > 34){ G.dir = 34; G.dirDir = -1; }
+      if(G.dir < -34){ G.dir = -34; G.dirDir = 1; }
+    }else if(ph === "power"){
+      G.power += G.powerDir * 95 * dt;
+      if(G.power > 100){ G.power = 100; G.powerDir = -1; }
+      if(G.power < 0){ G.power = 0; G.powerDir = 1; }
+    }else if(ph === "flying"){
+      G.flyT += dt;
+      if(G.flyT >= 1.15){
+        if(G.throwN >= 5){
+          finishGame(G.score, "5 次擲完，總共 " + G.score + " 分。");
+        }else{
+          G.throwN++; G.phase = "aim"; G.dir = -30; G.dirDir = 1; G.land = null;
+          setStatus("第 " + G.throwN + " 擲（目前 " + G.score + " 分）：瞄準線到中間按「定方向」");
+          renderControls();
+        }
+      }
+    }
+  }
+  else if(id === "badminton" && ph === "rally"){
+    if(G.flashT > 0) G.flashT -= dt;
+    if(G.whiffT > 0) G.whiffT -= dt;
+    if(G.swingT > 0) G.swingT = Math.max(0, G.swingT - dt * 3);
+    G.t2 += dt;
+    if(G.dir === "in" && G.t2 >= G.dur){
+      G.lives--;
+      beep(262,0.3,"sawtooth");
+      if(G.lives <= 0){
+        finishGame(G.hits, "連續回擊 " + G.hits + " 拍，球落地 3 次結束。");
+      }else{
+        G.dir = "in"; G.t2 = 0; G.dur = Math.max(0.72, 1.25 - G.hits * 0.03);
+        G.flash = "球落地了！"; G.flashT = 0.8;
+        setStatus("球落地了！還剩 " + G.lives + " 條命，下一球來了！");
+      }
+    }else if(G.dir === "out" && G.t2 >= G.dur){
+      G.dir = "in"; G.t2 = 0;
+      G.dur = Math.max(0.72, 1.25 - G.hits * 0.03);
+    }
+  }
+  else if(id === "tabletennis" && ph === "rally"){
+    if(G.flashT > 0) G.flashT -= dt;
+    if(G.swingT > 0) G.swingT = Math.max(0, G.swingT - dt * 3);
+    var mv = (G.moveR ? 1 : 0) - (G.moveL ? 1 : 0);
+    G.paddleX = clamp(G.paddleX + mv * 560 * dt, 150, 810);
+    G.ballT += dt;
+    if(G.ballT >= G.ballDur){
+      G.lives--;
+      beep(262,0.3,"sawtooth");
+      if(G.lives <= 0){
+        finishGame(G.hits, "連續接回 " + G.hits + " 球，掉球 3 次結束。");
+      }else{
+        G.flash = "掉球了！"; G.flashT = 0.8;
+        setStatus("球掉下去了！還剩 " + G.lives + " 條命，下一球來了！");
+        nextTableBall();
+      }
+    }
+  }
+  else if(id === "baseball"){
+    if(G.flashT > 0) G.flashT -= dt;
+    if(ph === "pitch"){
+      if(G.waitT > 0){ G.waitT -= dt; }
+      else{
+        G.pitchT += dt;
+        if(G.pitchT >= G.pitchDur * 1.12){
+          if(!G.swing){
+            G.swing = { pts:0, label:"沒揮棒，好球！" };
+            G.flash = "沒揮棒，好球！"; G.flashT = 1.0;
+            setStatus("沒揮棒，這顆是好球。（總分 " + G.score + "）");
+            beep(330,0.2,"sawtooth");
+          }
+          G.phase = "between"; G.betweenT = 0;
+        }
+      }
+    }else if(ph === "between"){
+      G.betweenT += dt;
+      if(G.betweenT >= 0.85){
+        if(G.ball >= 8){
+          finishGame(G.score, "8 顆球打完，總共 " + G.score + " 分。");
+        }else{
+          G.ball++; G.phase = "pitch"; G.pitchT = 0; G.swing = null;
+          G.pitchDur = 1.05 + Math.random() * 0.45; G.waitT = 0.65;
+          setStatus("第 " + G.ball + " 顆球（目前 " + G.score + " 分）：圓圈重疊的瞬間揮棒！");
+          renderControls();
+        }
+      }
+    }
+  }
+  else if(id === "swimming" && ph === "running"){
+    G.time += dt;
+    G.vel = Math.max(0, G.vel - G.vel * 0.5 * dt - 0.12 * dt);
+    G.dist += G.vel * dt;
+    G.breath += dt / 3.6;
+    if(G.breath > 1.15){
+      G.breath = 0;
+      G.vel = Math.max(0.3, G.vel - 0.35);
+      G.breathMsg = "忘記換氣，慢下來了…";
+      G.breathMsgT = 1.1;
+    }
+    if(G.breathMsgT > 0) G.breathMsgT -= dt;
+    if(G.dist >= 25){
+      G.dist = 25;
+      finishGame(Math.round(G.time * 100) / 100,
+        "划手 " + G.strokes + " 次游完 25 公尺。");
+    }
+  }
+  else if(id === "soccer"){
+    if(ph === "aim"){
+      G.aimT += dt;
+      G.aimX = 480 + Math.sin(G.aimT * 1.7) * 235;
+      G.aimY = 262 + Math.sin(G.aimT * 2.6 + 1.3) * 138;
+    }else if(ph === "power"){
+      G.power += G.powerDir * 105 * dt;
+      if(G.power > 100){ G.power = 100; G.powerDir = -1; }
+      if(G.power < 0){ G.power = 0; G.powerDir = 1; }
+    }else if(ph === "flying"){
+      G.flyT += dt;
+      if(G.flyT >= 1.3){
+        if(G.shot >= 6){
+          finishGame(G.score, "6 球踢完，總共 " + G.score + " 分。");
+        }else{
+          G.shot++; G.phase = "aim"; G.result1 = null; G.keeperX = 480;
+          setStatus("第 " + G.shot + " 球（目前 " + G.score + " 分）：瞄準角落按「定瞄準」");
+          renderControls();
+        }
+      }
+    }
+  }
+}
+
+/* ---------------- 遊戲繪圖 ---------------- */
+function drawSideTrack(ctx, groundY){
+  ctx.fillStyle = "#69c24f"; ctx.fillRect(0, groundY - 60, 960, 540 - groundY + 60);
+  ctx.fillStyle = "#d95f43"; ctx.fillRect(0, groundY, 960, 540 - groundY);
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 4;
+  [46, 104].forEach(function(off){
+    ctx.beginPath(); ctx.moveTo(0, groundY + off); ctx.lineTo(960, groundY + off); ctx.stroke();
+  });
+}
+function progressBar(ctx, frac, label, color){
+  ctx.fillStyle = "rgba(255,255,255,.9)"; rr(ctx, 180, 18, 600, 30, 15); ctx.fill();
+  ctx.fillStyle = color || "#e63946";
+  if(frac > 0){ rr(ctx, 184, 22, 592 * clamp(frac,0,1), 22, 11); ctx.fill(); }
+  ctx.fillStyle = "#17324f"; ctx.font = "900 19px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label, 480, 34);
+}
+function powerBar(ctx, power, label){
+  ctx.fillStyle = "rgba(255,255,255,.92)"; rr(ctx, 230, 452, 500, 44, 16); ctx.fill();
+  var g = ctx.createLinearGradient(240,0,720,0);
+  g.addColorStop(0,"#2a9d4a"); g.addColorStop(.6,"#ffc531"); g.addColorStop(1,"#e63946");
+  ctx.fillStyle = g;
+  if(power > 0){ rr(ctx, 240, 462, 480 * clamp(power,0,100)/100, 24, 12); ctx.fill(); }
+  ctx.fillStyle = "#17324f"; ctx.font = "900 20px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label + " " + Math.round(power), 480, 475);
+}
+function angleGauge(ctx, angle, best, min, max, label){
+  var cx = 480, cy = 470, R = 150;
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 26; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, Math.PI*2); ctx.stroke();
+  function rad(a){ return Math.PI + (a - min) / (max - min) * Math.PI; }
+  ctx.strokeStyle = "#2a9d4a";
+  ctx.beginPath(); ctx.arc(cx, cy, R, rad(best-7), rad(best+7)); ctx.stroke();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(rad(angle)) * (R+16), cy + Math.sin(rad(angle)) * (R+16));
+  ctx.stroke();
+  ctx.fillStyle = "#17324f";
+  ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI*2); ctx.fill();
+  ctx.font = "900 24px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label + " " + Math.round(angle) + "°（綠色區最好）", cx, cy + 34);
+  ctx.restore();
+}
+
+function drawGame(now){
+  var ctx = gctx;
+  ctx.clearRect(0,0,960,540);
+  if(!G){ drawSky(ctx,960,540); return; }
+  var id = G.task.id, ph = G.phase;
+  drawSky(ctx, 960, 400);
+  drawTree(ctx, 66, 356, 1); drawTree(ctx, 900, 356, .9);
+
+  if(id === "sprint60" || id === "sprint100") drawSprint(ctx, now);
+  else if(id === "relay") drawRelay(ctx, now);
+  else if(id === "longjump") drawLongJump(ctx, now);
+  else if(id === "softball") drawSoftball(ctx, now);
+  else if(id === "shotput") drawShotput(ctx, now);
+  else if(id === "highjump") drawHighJump(ctx, now);
+  else if(id === "quiz") drawQuiz(ctx, now);
+  else if(id === "jumprope") drawJumpRope(ctx, now);
+  else if(id === "basketball") drawBasketball(ctx, now);
+  else if(id === "frisbee") drawFrisbee(ctx, now);
+  else if(id === "badminton") drawBadminton(ctx, now);
+  else if(id === "tabletennis") drawTableTennis(ctx, now);
+  else if(id === "baseball") drawBaseball(ctx, now);
+  else if(id === "swimming") drawSwimming(ctx, now);
+  else if(id === "soccer") drawSoccer(ctx, now);
+
+  if(ph === "intro"){
+    banner(ctx, 960, G.task.name + "挑戰", G.task.color, 150);
+    ctx.fillStyle = "#17324f";
+    ctx.font = "900 25px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(G.task.starHint + "，準備好就按開始！", 480, 232);
+  }
+  if(ph === "foul") banner(ctx, 960, "犯規！再試一次", "#e63946", 140);
+  if(ph === "falseStart") banner(ctx, 960, "搶跑了！", "#e63946", 140);
+}
+
+function drawSprint(ctx, now){
+  var goal = G.task.id === "sprint60" ? 60 : 100;
+  var groundY = 392;
+  drawSideTrack(ctx, groundY);
+  var dist = G.dist || 0;
+  var cam = clamp(dist - 14, 0, Math.max(0, goal - 42));
+  var pxPerM = 960 / 46;
+  function X(m){ return (m - cam) * pxPerM + 30; }
+  // 距離標線
+  ctx.font = "900 18px sans-serif"; ctx.textAlign = "center";
+  for(var m=0;m<=goal;m+=10){
+    var x = X(m);
+    if(x < -30 || x > 990) continue;
+    ctx.strokeStyle = m === goal ? "#17324f" : "rgba(255,255,255,.85)";
+    ctx.lineWidth = m === goal ? 7 : 3;
+    ctx.beginPath(); ctx.moveTo(x, groundY); ctx.lineTo(x, 540); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.fillText(m + "m", x, groundY - 14);
+  }
+  // 終點旗
+  var fx = X(goal);
+  if(fx > -60 && fx < 1020){
+    ctx.strokeStyle = "#17324f"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(fx, groundY - 130); ctx.lineTo(fx, groundY + 60); ctx.stroke();
+    for(var r2=0;r2<3;r2++) for(var c2=0;c2<4;c2++){
+      ctx.fillStyle = (r2+c2)%2 ? "#17324f" : "#fff";
+      ctx.fillRect(fx + c2*13, groundY - 130 + r2*13, 13, 13);
+    }
+  }
+  // 對手（陪跑）
+  var t = G.time || 0;
+  var rivals = G.task.id === "sprint60"
+    ? [{pace:60/8.6,color:"#1d7fe0",y:groundY+38},{pace:60/10.2,color:"#2a9d4a",y:groundY+118}]
+    : [{pace:100/13.4,color:"#e63946",y:groundY+38},{pace:100/15.4,color:"#2a9d4a",y:groundY+118}];
+  rivals.forEach(function(rv){
+    var rd = G.phase === "running" || G.phase === "result" ? Math.min(goal, rv.pace * t) : 0;
+    var rx = X(rd);
+    if(rx > -60 && rx < 1020)
+      drawKid(ctx, rx, rv.y, .92, rv.color, now/85, { running: G.phase === "running" });
+  });
+  // 玩家
+  var running = G.phase === "running";
+  drawKid(ctx, X(dist), groundY + 80, 1.12, jersey(), (G.steps||0) * 1.9 + (running ? now/60 : 0),
+    { running: running || (G.vel||0) > 0.5 });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(S.name, X(dist), groundY + 8);
+
+  progressBar(ctx, dist/goal,
+    Math.floor(dist) + " / " + goal + " 公尺" +
+    (G.phase === "running" || G.phase === "result" ? "　⏱ " + fmt(G.time||0) + " 秒" : ""),
+    G.task.color);
+  if(G.phase === "countdown") banner(ctx, 960, String(Math.max(1,G.count)), "#1d7fe0", 170);
+  if(G.phase === "ready"){
+    if(G.readyStage === 0) banner(ctx, 960, "各就位…", "#f2760a", 170);
+    else banner(ctx, 960, "預備…等綠燈", "#e63946", 170);
+  }
+  if(G.phase === "running" && (G.time||0) < 0.8) banner(ctx, 960, "跑！", "#2a9d4a", 170);
+}
+
+function drawRelay(ctx, now){
+  var groundY = 392;
+  drawSideTrack(ctx, groundY);
+  var leg = G.leg || 0, prog = G.prog || 0;
+  // 接力區
+  function PX(p){ return 90 + p * 780; }
+  ctx.fillStyle = "rgba(255,197,49,.55)";
+  ctx.fillRect(PX(0.68), groundY, PX(0.92)-PX(0.68), 148);
+  ctx.fillStyle = "rgba(42,157,74,.6)";
+  ctx.fillRect(PX(0.76), groundY, PX(0.87)-PX(0.76), 148);
+  ctx.fillStyle = "#17324f"; ctx.font = "900 19px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("接力區", (PX(0.68)+PX(0.92))/2, groundY - 16);
+  ctx.fillText("完美區", (PX(0.76)+PX(0.87))/2, groundY + 132);
+  // 終點（第四棒）
+  if(leg === 3){
+    ctx.strokeStyle = "#17324f"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(PX(0.97), groundY - 110); ctx.lineTo(PX(0.97), groundY + 90); ctx.stroke();
+    ctx.fillStyle = "#17324f"; ctx.fillText("終點", PX(0.97), groundY - 126);
+  }
+  var teamColors = [jersey(), "#1d7fe0", "#2a9d4a", "#ef5da8"];
+  // 等待接棒的隊友
+  if(leg < 3 && G.phase !== "result"){
+    var waitBounce = Math.abs(Math.sin(now/180)) * 5;
+    drawKid(ctx, PX(0.82), groundY + 78 - waitBounce, 1.05, teamColors[leg+1], 0,
+      { running:false, armUp:true });
+    ctx.fillStyle = "#17324f"; ctx.font = "900 16px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.fillText("第 " + (leg+2) + " 棒", PX(0.82), groundY + 6);
+  }
+  // 目前跑者
+  var isPlayer = leg === 0;
+  drawKid(ctx, PX(prog), groundY + 80, 1.12, teamColors[leg], now/80,
+    { running: G.phase === "running" && G.pauseT <= 0, baton:true });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.fillText(isPlayer ? S.name + "（第 1 棒）" : "第 " + (leg+1) + " 棒", PX(prog), groundY + 8);
+  // 棒次進度
+  for(var i=0;i<4;i++){
+    var bx = 356 + i*84, by = 52;
+    ctx.fillStyle = i < leg || G.phase === "result" ? "#2a9d4a" : (i === leg ? "#ffc531" : "#fff");
+    ctx.beginPath(); ctx.arc(bx, by, 30, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#17324f"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#17324f"; ctx.font = "900 19px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.fillText(G.handoffs && G.handoffs[i] != null ? String(G.handoffs[i]) : "第"+(i+1)+"棒", bx, by+1);
+    if(i < 3){
+      ctx.strokeStyle = "#17324f"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(bx+32, by); ctx.lineTo(bx+52, by); ctx.stroke();
+    }
+  }
+  ctx.font = "900 20px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.fillText("交棒總分 " + (G.points||0) + " / 400", 480, 112);
+  if(G.flashT > 0 && G.flash) banner(ctx, 960, G.flash, "#f2760a", 185);
+}
+
+function drawLongJump(ctx, now){
+  var groundY = 400;
+  ctx.fillStyle = "#69c24f"; ctx.fillRect(0, groundY - 60, 960, 540 - groundY + 60);
+  // 助跑道：0~22m 對應 x 60~600，沙坑 600~900
+  function X(m){ return 60 + m / 22 * 540; }
+  ctx.fillStyle = "#d95f43"; ctx.fillRect(0, groundY, 628, 96);
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, groundY+6); ctx.lineTo(628, groundY+6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, groundY+90); ctx.lineTo(628, groundY+90); ctx.stroke();
+  // 起跳板
+  ctx.fillStyle = "#fff"; ctx.fillRect(X(21.55), groundY+8, X(22)-X(21.55), 80);
+  ctx.fillStyle = "#e63946"; ctx.fillRect(X(22), groundY+8, 7, 80);
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("起跳板（紅線前起跳）", X(21.7), groundY - 14);
+  // 沙坑與距離刻度（沙坑起點 = 起跳線，1m = 52px）
+  ctx.fillStyle = "#f2d38a"; rr(ctx, 632, groundY+4, 316, 104, 12); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; rr(ctx, 632, groundY+4, 316, 104, 12); ctx.stroke();
+  ctx.font = "900 16px sans-serif";
+  for(var m=1;m<=5;m++){
+    var mx = 632 + m*52;
+    ctx.strokeStyle = "rgba(138,90,51,.55)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(mx, groundY+10); ctx.lineTo(mx, groundY+102); ctx.stroke();
+    ctx.fillStyle = "#8a5a33"; ctx.fillText(m+"m", mx, groundY - 12);
+  }
+  var ph = G.phase;
+  if(ph === "runup" || ph === "foul" || ph === "intro"){
+    var pos = G.pos || 0;
+    drawKid(ctx, X(Math.min(pos,22.4)), groundY + 58, 1.1, jersey(),
+      (G.steps||0)*1.9 + now/70, { running: ph === "runup" });
+    progressBar(ctx, clamp(pos/22,0,1),
+      "助跑速度 " + fmt(G.speed||0,1) + " 公尺/秒", "#2a9d4a");
+  }else if(ph === "angle" || ph === "flying" || ph === "result"){
+    var startX = X(G.takeoff || 22);
+    var landX = 632 + (G.distance || 0) * 52;
+    var px, py;
+    if(ph === "angle"){
+      px = startX; py = groundY + 58 - Math.min(46, (G.jumpT||0) * 90);
+    }else{
+      var ft = clamp((G.flyT||0) / 1.15, 0, 1);
+      px = startX + (landX - startX) * ft;
+      py = groundY + 58 - Math.sin(ft * Math.PI) * 128;
+      if(ph === "result"){ px = landX; py = groundY + 62; }
+    }
+    // 飛行軌跡
+    ctx.strokeStyle = "rgba(23,50,79,.35)"; ctx.lineWidth = 3; ctx.setLineDash([7,7]);
+    ctx.beginPath();
+    for(var s=0;s<=20;s++){
+      var ft2 = s/20;
+      var tx = startX + (landX - startX) * ft2;
+      var ty = groundY + 58 - Math.sin(ft2*Math.PI) * 128;
+      if(s===0) ctx.moveTo(tx,ty); else ctx.lineTo(tx,ty);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    drawKid(ctx, px, py, 1.1, jersey(), now/90, { running:true, armUp:true });
+    if(ph === "result" && G.distance != null){
+      ctx.fillStyle = "#e63946";
+      ctx.beginPath(); ctx.moveTo(landX, groundY+26); ctx.lineTo(landX+26, groundY+35); ctx.lineTo(landX, groundY+44); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#17324f"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(landX, groundY+24); ctx.lineTo(landX, groundY+96); ctx.stroke();
+      banner(ctx, 960, fmt(G.distance) + " 公尺！", "#2a9d4a", 140);
+    }
+    if(ph === "angle") angleGauge(ctx, G.angle, 40, 10, 58, "起跳角度");
+  }
+}
+
+function drawSoftball(ctx, now){
+  var groundY = 420;
+  ctx.fillStyle = "#57b84c"; ctx.fillRect(0, groundY - 70, 960, 540 - groundY + 70);
+  // 距離弧線標記：10/20/30/40m
+  function X(m){ return 170 + m * 18.5; }
+  ctx.font = "900 17px sans-serif"; ctx.textAlign = "center";
+  [10,20,30,40].forEach(function(m){
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(X(m), groundY - 30); ctx.lineTo(X(m), 540); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.fillText(m+"m", X(m), groundY - 44);
+  });
+  ctx.fillStyle = "#d95f43"; ctx.fillRect(0, groundY + 58, 960, 62);
+  var ph = G.phase;
+  var throwerX = 150, throwerY = groundY + 44;
+  drawKid(ctx, throwerX, throwerY, 1.15, jersey(), 0,
+    { running:false, armUp: ph === "charge" || ph === "angle" });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.fillText(S.name, throwerX, throwerY - 76);
+  // 球
+  var bx, by;
+  if(ph === "flying" || ph === "result"){
+    var ft = clamp((G.flyT||0) / 1.5, 0, 1);
+    bx = throwerX + 26 + (X(G.distance||0) - throwerX - 26) * ft;
+    by = throwerY - 58 - Math.sin(ft*Math.PI) * (120 + (G.distance||0)*2.4);
+    if(ph === "result") by = groundY + 66;
+    ctx.strokeStyle = "rgba(23,50,79,.35)"; ctx.lineWidth = 3; ctx.setLineDash([7,7]);
+    ctx.beginPath();
+    for(var s=0;s<=24;s++){
+      var f2 = s/24;
+      var tx = throwerX + 26 + (X(G.distance||0) - throwerX - 26) * f2;
+      var ty = throwerY - 58 - Math.sin(f2*Math.PI) * (120 + (G.distance||0)*2.4);
+      if(s===0) ctx.moveTo(tx,ty); else ctx.lineTo(tx,ty);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }else{
+    bx = throwerX + 30; by = throwerY - 92;
+  }
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#e63946"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx-7, by, 9, -1.1, 1.1); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx+7, by, 9, Math.PI-1.1, Math.PI+1.1); ctx.stroke();
+  if(ph === "result" && G.distance != null)
+    banner(ctx, 960, fmt(G.distance) + " 公尺！", "#7b2dbe", 140);
+  if(ph === "charge") powerBar(ctx, G.power||0, "力量");
+  if(ph === "angle") angleGauge(ctx, G.angle, 42, 6, 66, "出手角度");
+}
+
+function drawShotput(ctx, now){
+  // 俯視扇形區
+  ctx.fillStyle = "#57b84c"; ctx.fillRect(0, 300, 960, 240);
+  var cx = 190, cy = 300, R = 700;
+  function pt(deg, r){
+    var a = deg * Math.PI / 180;
+    return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.42 };
+  }
+  // 扇形區（±17.5 度）
+  ctx.fillStyle = "#f2d38a";
+  ctx.beginPath(); ctx.moveTo(cx, cy);
+  for(var d=-17.5; d<=17.5; d+=2.5){ var p = pt(d, R); ctx.lineTo(p.x, p.y); }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+  [-17.5, 17.5].forEach(function(dd){
+    var p2 = pt(dd, R);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+  });
+  // 距離刻度 4/6/8/10m（1m = 58px）
+  ctx.font = "900 16px sans-serif"; ctx.textAlign = "center";
+  [4,6,8,10].forEach(function(m){
+    ctx.strokeStyle = "rgba(138,90,51,.6)"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for(var dd2=-17.5; dd2<=17.5; dd2+=2.5){
+      var p3 = pt(dd2, m*58);
+      if(dd2 === -17.5) ctx.moveTo(p3.x,p3.y); else ctx.lineTo(p3.x,p3.y);
+    }
+    ctx.stroke();
+    var lp = pt(0, m*58);
+    ctx.fillStyle = "#8a5a33"; ctx.fillText(m+"m", lp.x, lp.y - 8);
+  });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 18px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.fillText("球要落在黃色扇形區裡", 600, 128);
+  // 推球圈
+  ctx.fillStyle = "#cfd8e0";
+  ctx.beginPath(); ctx.ellipse(cx, cy, 62, 34, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(cx, cy, 62, 34, 0, 0, Math.PI*2); ctx.stroke();
+  var ph = G.phase;
+  drawKid(ctx, cx - 6, cy - 6, 1.05, jersey(), 0, { running:false, armUp: ph === "charge" || ph === "angle" });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.fillText(S.name, cx - 6, cy - 86);
+  // 方向針
+  if(ph === "angle"){
+    var np = pt(G.dir, 300);
+    var inZone = Math.abs(G.dir) <= 17.5;
+    ctx.strokeStyle = inZone ? "#2a9d4a" : "#e63946"; ctx.lineWidth = 8; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(np.x, np.y); ctx.stroke();
+    ctx.fillStyle = inZone ? "#2a9d4a" : "#e63946";
+    ctx.beginPath(); ctx.arc(np.x, np.y, 15, 0, Math.PI*2); ctx.fill();
+    banner(ctx, 960, inZone ? "在扇形區裡，推！" : "小心，方向偏掉了！", inZone ? "#2a9d4a" : "#e63946", 205);
+  }
+  // 鉛球
+  var bx, by, br = 15;
+  if(ph === "flying" || ph === "result"){
+    var ft = clamp((G.flyT||0) / 1.1, 0, 1);
+    var land = pt(G.dir || 0, (G.distance||0) * 58);
+    bx = cx + (land.x - cx) * ft;
+    by = cy + (land.y - cy) * ft - Math.sin(ft*Math.PI) * 90;
+    br = 15 - ft * 5;
+    if(ph === "result"){
+      ctx.fillStyle = "rgba(138,90,51,.5)";
+      ctx.beginPath(); ctx.ellipse(land.x, land.y+6, 20, 8, 0, 0, Math.PI*2); ctx.fill();
+    }
+  }else{
+    bx = cx + 26; by = cy - 74;
+  }
+  ctx.fillStyle = "#5b6b7a";
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  ctx.beginPath(); ctx.arc(bx - br*0.35, by - br*0.35, br*0.32, 0, Math.PI*2); ctx.fill();
+  if(ph === "result" && G.distance != null)
+    banner(ctx, 960, fmt(G.distance) + " 公尺！", "#0e9594", 150);
+  if(ph === "charge") powerBar(ctx, G.power||0, "力量");
+}
+
+
+function zoneBar(ctx, frac, label, lo, hi){
+  ctx.fillStyle = "rgba(255,255,255,.92)"; rr(ctx, 230, 452, 500, 44, 16); ctx.fill();
+  ctx.fillStyle = "#bfe8c8"; rr(ctx, 240 + 480*lo, 462, 480*(hi-lo), 24, 8); ctx.fill();
+  ctx.fillStyle = "#2a9d4a"; rr(ctx, 240 + 480*lo, 462, 480*(hi-lo), 24, 8); ctx.fill();
+  ctx.fillStyle = "#17324f";
+  var mx = 240 + 480 * clamp(frac,0,1);
+  ctx.beginPath(); ctx.moveTo(mx, 458); ctx.lineTo(mx - 11, 440); ctx.lineTo(mx + 11, 440); ctx.closePath(); ctx.fill();
+  ctx.fillRect(mx - 3, 458, 6, 32);
+  ctx.font = "900 20px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label, 480, 475);
+}
+function wrapText(ctx, text, x, y, maxW, lineH){
+  var lines = [], line = "";
+  for(var i=0;i<text.length;i++){
+    var test = line + text[i];
+    if(ctx.measureText(test).width > maxW && line){ lines.push(line); line = text[i]; }
+    else line = test;
+  }
+  if(line) lines.push(line);
+  lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lineH); });
+  return lines.length;
+}
+function drawShuttle(ctx, x, y, s, rot){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(-20, -24); ctx.lineTo(20, -24); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#b9d9ee"; ctx.lineWidth = 3;
+  [-13, 0, 13].forEach(function(off){
+    ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(off, -24); ctx.stroke();
+  });
+  ctx.fillStyle = "#e63946";
+  ctx.beginPath(); ctx.arc(0, 13, 10, 0, Math.PI); ctx.fill();
+  ctx.restore();
+}
+
+function drawHighJump(ctx, now){
+  var groundY = 430;
+  ctx.fillStyle = "#69c24f"; ctx.fillRect(0, groundY - 50, 960, 540 - groundY + 50);
+  function X(m){ return 60 + m / 20 * 500; }
+  ctx.fillStyle = "#d95f43"; ctx.fillRect(0, groundY, 600, 84);
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, groundY + 6); ctx.lineTo(600, groundY + 6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, groundY + 78); ctx.lineTo(600, groundY + 78); ctx.stroke();
+  // 起跳區
+  ctx.fillStyle = "rgba(255,197,49,.65)"; ctx.fillRect(X(17.8), groundY, X(20) - X(17.8), 84);
+  ctx.fillStyle = "#e63946"; ctx.fillRect(X(20), groundY, 7, 84);
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("起跳區", (X(17.8) + X(20)) / 2, groundY - 14);
+  // 跳高墊與橫竿（竿高約 1.2 公尺示意）
+  var matX = 640, matY = groundY - 34, barY = groundY - 168;
+  ctx.fillStyle = "#2f6fd0"; rr(ctx, matX, matY, 270, 96, 16); ctx.fill();
+  ctx.fillStyle = "#4a90e2"; rr(ctx, matX + 14, matY + 12, 242, 72, 12); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(matX + 26, matY); ctx.lineTo(matX + 26, barY - 16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(matX + 244, matY); ctx.lineTo(matX + 244, barY - 16); ctx.stroke();
+  var knocked = G.phase === "result" && G.archAt != null && Math.abs(G.archAt - 0.62) > 0.30;
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 8; ctx.lineCap = "round";
+  ctx.beginPath();
+  if(knocked){ ctx.moveTo(matX + 18, barY + 66); ctx.lineTo(matX + 252, barY + 96); }
+  else { ctx.moveTo(matX + 18, barY); ctx.lineTo(matX + 252, barY); }
+  ctx.stroke();
+  ctx.fillStyle = "#17324f"; ctx.font = "900 18px 'PingFang TC',sans-serif";
+  ctx.fillText("橫竿", matX + 135, barY - 26);
+  var ph = G.phase;
+  if(ph === "runup" || ph === "foul" || ph === "intro"){
+    drawKid(ctx, X(Math.min(G.pos || 0, 20.4)), groundY + 46, 1.1, jersey(),
+      (G.steps || 0) * 1.9 + now/70, { running: ph === "runup" });
+    progressBar(ctx, clamp((G.pos || 0) / 20, 0, 1),
+      "助跑速度 " + fmt(G.speed || 0, 1) + " 公尺/秒", "#e84393");
+  }else{
+    var ft = clamp((G.flyT || 0) / 1.25, 0, 1);
+    var startX = X(G.takeoff || 19);
+    var landX = matX + 135;
+    var px = startX + (landX - startX) * ft;
+    var py = groundY + 46 - Math.sin(ft * Math.PI) * 196;
+    if(ph === "result"){ px = landX; py = matY + 26; }
+    ctx.strokeStyle = "rgba(23,50,79,.35)"; ctx.lineWidth = 3; ctx.setLineDash([7,7]);
+    ctx.beginPath();
+    for(var s=0;s<=20;s++){
+      var f2 = s/20;
+      var tx = startX + (landX - startX) * f2;
+      var ty = groundY + 46 - Math.sin(f2*Math.PI) * 196;
+      if(s===0) ctx.moveTo(tx,ty); else ctx.lineTo(tx,ty);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    drawKid(ctx, px, py, 1.1, jersey(), now/90, { running:true, armUp:true });
+    if(ph === "flying" && G.archAt == null && ft > 0.3 && ft < 0.72)
+      banner(ctx, 960, "就是現在，收腹過竿！", "#e84393", 120);
+    if(ph === "result" && G.height != null)
+      banner(ctx, 960, fmt(G.height) + " 公尺！", "#e84393", 120);
+  }
+}
+
+function drawQuiz(ctx, now){
+  ctx.fillStyle = "#69c24f"; ctx.fillRect(0, 392, 960, 148);
+  // 司令台
+  ctx.fillStyle = "#e8eef4"; rr(ctx, 60, 392, 240, 60, 10); ctx.fill();
+  ctx.fillStyle = "#c0392b"; rr(ctx, 60, 392, 240, 16, 8); ctx.fill();
+  drawReferee(ctx, { id:"quiz", name:"小博士", doctor:true, color:"#b8860b", mapX:180, mapY:330 }, now, false);
+  // 題目對話框
+  ctx.fillStyle = "#fff"; rr(ctx, 320, 66, 590, 300, 26); ctx.fill();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 5; rr(ctx, 320, 66, 590, 300, 26); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(322, 300); ctx.lineTo(268, 330); ctx.lineTo(322, 348); ctx.closePath();
+  ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.fillStyle = "#b8860b"; ctx.font = "900 22px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  var qn = G.qIndex == null ? 0 : G.qIndex;
+  ctx.fillText("第 " + (qn + 1) + " / 8 題　已答對 " + (G.correct || 0) + " 題", 356, 104);
+  // 進度點
+  for(var i=0;i<8;i++){
+    ctx.fillStyle = i < qn ? "#2a9d4a" : (i === qn ? "#ffc531" : "#dcebf5");
+    ctx.beginPath(); ctx.arc(700 + i * 26, 104, 10, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle = "#17324f";
+  ctx.font = "900 37px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  if(G.q) wrapText(ctx, G.q.q, 356, 162, 522, 50);
+  if(G.phase === "feedback" && G.q){
+    var right = G.picked === G.q.a;
+    ctx.fillStyle = right ? "#2a9d4a" : "#e63946";
+    ctx.font = "900 30px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.fillText(right ? "答對了！" : "正確答案：" + G.q.opts[G.q.a], 356, 292);
+    ctx.fillStyle = "#41617e";
+    ctx.font = "700 23px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    wrapText(ctx, G.q.why, 356, 330, 522, 32);
+  }
+  if(G.phase === "result")
+    banner(ctx, 960, "答對 " + (G.correct || 0) + " / 8 題！", "#b8860b", 452);
+}
+
+function drawJumpRope(ctx, now){
+  ctx.fillStyle = "#8e6cc8"; ctx.fillRect(0, 400, 960, 140);
+  ctx.fillStyle = "rgba(255,255,255,.25)";
+  ctx.beginPath(); ctx.ellipse(480, 452, 220, 42, 0, 0, Math.PI*2); ctx.fill();
+  var cx = 480, groundY = 438;
+  var jumpOff = Math.sin(clamp(G.jumpAnim || 0, 0, 1) * Math.PI) * 46;
+  var cyc = G.cycle || 0;
+  var ang = cyc * Math.PI * 2;
+  // 繩子：cycle 0 在頭頂、0.5 在腳下
+  var ropeX = cx + Math.sin(ang) * 128;
+  var ropeY = (groundY - 92) - Math.cos(ang) * 138;
+  var inZone = cyc >= 0.36 && cyc <= 0.64;
+  ctx.strokeStyle = inZone ? "#2a9d4a" : "#e63946";
+  ctx.lineWidth = 8; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - 52, groundY - 92 - jumpOff);
+  ctx.quadraticCurveTo(cx - 90, (groundY - 92 + ropeY) / 2, ropeX, ropeY);
+  ctx.quadraticCurveTo(cx + 90, (groundY - 92 + ropeY) / 2, cx + 52, groundY - 92 - jumpOff);
+  ctx.stroke();
+  // 綠色時機區提示（腳下）
+  ctx.fillStyle = inZone ? "rgba(42,157,74,.55)" : "rgba(42,157,74,.22)";
+  ctx.beginPath(); ctx.ellipse(cx, groundY + 16, 120, 20, 0, 0, Math.PI*2); ctx.fill();
+  drawKid(ctx, cx, groundY - jumpOff, 1.35, jersey(), 0, { running:false, armUp:true });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 20px 'PingFang TC',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(S.name, cx, groundY - 150 - jumpOff);
+  progressBar(ctx, clamp((G.count || 0) / 30, 0, 1),
+    "連續 " + (G.count || 0) + " 下　絆到 " + (G.misses || 0) + " / 3 次", "#ff6b9d");
+  zoneBar(ctx, cyc, inZone ? "就是現在，跳！" : "等繩子進綠色區…", 0.36, 0.64);
+  if(G.flashT > 0 && G.flash) banner(ctx, 960, G.flash, "#ff6b9d", 130);
+  if(G.phase === "result") banner(ctx, 960, (G.count || 0) + " 下！", "#ff6b9d", 130);
+}
+
+function drawBasketball(ctx, now){
+  ctx.fillStyle = "#e67e22"; ctx.fillRect(0, 400, 960, 140);
+  ctx.fillStyle = "#3a7bd5"; ctx.fillRect(0, 400, 960, 14);
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(480, 470, 64, 0, Math.PI*2); ctx.stroke();
+  // 籃框
+  var rimX = 796, rimY = 208;
+  ctx.fillStyle = "#17324f"; ctx.fillRect(856, 96, 16, 330);
+  ctx.fillStyle = "#fff"; rr(ctx, 812, 128, 52, 84, 6); ctx.fill();
+  ctx.strokeStyle = "#e63946"; ctx.lineWidth = 5; rr(ctx, 824, 150, 30, 40, 4); ctx.stroke();
+  ctx.strokeStyle = "#e63946"; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(rimX - 34, rimY); ctx.lineTo(rimX + 22, rimY); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3;
+  for(var n=0;n<5;n++){
+    ctx.beginPath();
+    ctx.moveTo(rimX - 30 + n * 12, rimY + 3);
+    ctx.lineTo(rimX - 18 + n * 8, rimY + 46);
+    ctx.stroke();
+  }
+  var px = 240, py = 414;
+  drawKid(ctx, px, py, 1.25, jersey(), 0, { running:false, armUp: G.phase !== "flying" });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 19px 'PingFang TC',sans-serif";
+  ctx.textAlign = "center"; ctx.fillText(S.name, px, py - 104);
+  // 球
+  var bx, by;
+  if(G.phase === "flying" || G.phase === "result"){
+    var ft = clamp((G.flyT || 0) / 1.25, 0, 1);
+    var shot = G.shot || { pts:0, short:true };
+    var endX = shot.pts ? rimX - 6 : (shot.short ? rimX - 92 : rimX + 66);
+    var endY = shot.pts ? rimY + 66 : 452;
+    bx = px + 44 + (endX - px - 44) * ft;
+    by = py - 104 + (endY - py + 104) * ft - Math.sin(ft * Math.PI) * 190;
+    if(shot.pts && ft > 0.72){ bx = rimX - 6; by = rimY + (ft - 0.72) / 0.28 * 74; }
+  }else{
+    bx = px + 48; by = py - 108;
+  }
+  ctx.fillStyle = "#f2760a";
+  ctx.beginPath(); ctx.arc(bx, by, 23, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#8a4a12"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(bx, by, 23, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - 23, by); ctx.lineTo(bx + 23, by); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx, by - 23); ctx.lineTo(bx, by + 23); ctx.stroke();
+  progressBar(ctx, clamp(((G.ball || 1) - 1) / 8, 0, 1),
+    "第 " + (G.ball || 1) + " / 8 顆　得分 " + (G.score || 0), "#e67e22");
+  if(G.phase === "charge") powerBar(ctx, G.power || 0, "力量（72 附近最好）");
+  if(G.phase === "angle") angleGauge(ctx, G.angle, 52, 16, 72, "投籃角度");
+  if(G.phase === "result") banner(ctx, 960, (G.score || 0) + " 分！", "#e67e22", 120);
+}
+
+function drawFrisbee(ctx, now){
+  ctx.fillStyle = "#57b84c"; ctx.fillRect(0, 330, 960, 210);
+  // 目標圈（俯視橢圓）
+  var tx = 700, ty = 300;
+  [[150,"#fff"],[112,"#ffc531"],[74,"#ff8a00"],[36,"#e63946"]].forEach(function(ring){
+    ctx.fillStyle = ring[1];
+    ctx.beginPath(); ctx.ellipse(tx, ty, ring[0], ring[0] * 0.62, 0, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 20px 'PingFang TC',sans-serif";
+  ctx.textAlign = "center"; ctx.fillText("目標圈", tx, ty - 112);
+  ctx.font = "900 17px sans-serif"; ctx.fillStyle = "#7a5200";
+  ctx.fillText("10", tx, ty + 6);
+  var px = 190, py = 392;
+  drawKid(ctx, px, py, 1.2, jersey(), 0, { running:false, armUp:true });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 19px 'PingFang TC',sans-serif";
+  ctx.fillText(S.name, px, py - 100);
+  if(G.phase === "aim" || G.phase === "power"){
+    var a = (G.dir || 0) * Math.PI / 180;
+    ctx.strokeStyle = Math.abs(G.dir || 0) < 6 ? "#2a9d4a" : "#e63946";
+    ctx.lineWidth = 6; ctx.setLineDash([14, 12]);
+    ctx.beginPath();
+    ctx.moveTo(px + 40, py - 84);
+    ctx.lineTo(px + 40 + Math.cos(a) * 470, py - 84 + Math.sin(a) * 470);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 飛盤
+  var fx, fy, fs = 1;
+  if(G.phase === "flying" || G.phase === "result"){
+    var ft = clamp((G.flyT || 0) / 1.15, 0, 1);
+    var land = G.land || { x:tx, y:ty };
+    fx = px + 44 + (land.x - px - 44) * ft;
+    fy = py - 88 + (land.y - py + 88) * ft - Math.sin(ft * Math.PI) * 66;
+    fs = 1 - ft * 0.35;
+    if(G.phase === "result" || ft >= 1){
+      ctx.strokeStyle = "#17324f"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(land.x, land.y, 20, 0, Math.PI*2); ctx.stroke();
+    }
+  }else{
+    fx = px + 52; fy = py - 92;
+  }
+  ctx.save(); ctx.translate(fx, fy); ctx.scale(fs, fs);
+  ctx.fillStyle = "#16a085";
+  ctx.beginPath(); ctx.ellipse(0, 0, 34, 13, -0.18, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#1abc9c";
+  ctx.beginPath(); ctx.ellipse(0, -4, 26, 9, -0.18, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  progressBar(ctx, clamp(((G.throwN || 1) - 1) / 5, 0, 1),
+    "第 " + (G.throwN || 1) + " / 5 擲　得分 " + (G.score || 0), "#16a085");
+  if(G.phase === "aim")
+    zoneBar(ctx, ((G.dir || 0) + 34) / 68, Math.abs(G.dir || 0) < 6 ? "方向對準了！" : "瞄準線到中間按定方向", 0.41, 0.59);
+  if(G.phase === "power")
+    zoneBar(ctx, (G.power || 0) / 100, "力道（綠色區最好）", 0.58, 0.78);
+  if(G.phase === "result") banner(ctx, 960, (G.score || 0) + " 分！", "#16a085", 110);
+}
+
+function drawBadminton(ctx, now){
+  ctx.fillStyle = "#3a7bd5"; ctx.fillRect(0, 402, 960, 138);
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+  ctx.strokeRect(90, 420, 780, 96);
+  ctx.beginPath(); ctx.moveTo(480, 420); ctx.lineTo(480, 516); ctx.stroke();
+  // 球網
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(472, 268, 16, 150);
+  ctx.strokeStyle = "rgba(23,50,79,.5)"; ctx.lineWidth = 2;
+  for(var i=0;i<6;i++){
+    ctx.beginPath(); ctx.moveTo(472, 282 + i * 24); ctx.lineTo(488, 282 + i * 24); ctx.stroke();
+  }
+  ctx.fillStyle = "#fff"; ctx.fillRect(468, 260, 24, 12);
+  var oppX = 250, myX = 720, gy = 430;
+  drawKid(ctx, oppX, gy, 1.2, "#2980b9", now/200, { running:false, armUp:true, flip:false });
+  drawKid(ctx, myX, gy, 1.25, jersey(), 0,
+    { running:false, armUp:(G.swingT || 0) > 0.2, flip:true });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 19px 'PingFang TC',sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("對手", oppX, gy - 102);
+  ctx.fillText(S.name, myX, gy - 106);
+  // 擊球區
+  var hitX = myX - 58, hitY = gy - 96;
+  var bt = G.dur ? (G.t2 || 0) / G.dur : 0;
+  var inZone = G.dir === "in" && bt >= 0.70 && bt <= 0.97;
+  ctx.strokeStyle = inZone ? "#2a9d4a" : "rgba(42,157,74,.45)";
+  ctx.lineWidth = inZone ? 8 : 5;
+  ctx.beginPath(); ctx.arc(hitX, hitY, 52, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#2a9d4a"; ctx.font = "900 17px 'PingFang TC',sans-serif";
+  ctx.fillText("擊球區", hitX, hitY - 66);
+  // 球拍
+  ctx.save(); ctx.translate(myX - 40, gy - 78); ctx.rotate((G.swingT || 0) > 0.2 ? -1.5 : -0.5);
+  ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16, -42); ctx.stroke();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(-24, -66, 24, 32, 0.4, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+  // 羽毛球
+  var sx, sy, rot;
+  if(G.phase === "rally" || G.phase === "result"){
+    if(G.dir === "in"){
+      sx = oppX + 44 + (hitX + 30 - oppX - 44) * clamp(bt, 0, 1.08);
+      sy = gy - 110 + (hitY + 40 - gy + 110) * clamp(bt, 0, 1.08) - Math.sin(clamp(bt,0,1) * Math.PI) * 120;
+      rot = 1.9 - bt * 1.2;
+    }else{
+      var ot = clamp(bt, 0, 1);
+      sx = hitX - (hitX - oppX - 60) * ot;
+      sy = hitY - Math.sin(ot * Math.PI) * 130 + ot * 30;
+      rot = -1.9 + ot * 1.2;
+    }
+  }else{
+    sx = oppX + 52; sy = gy - 118; rot = 1.4;
+  }
+  drawShuttle(ctx, sx, sy, 1.05, rot);
+  progressBar(ctx, clamp((G.hits || 0) / 20, 0, 1),
+    "連續 " + (G.hits || 0) + " 拍　生命 " + "♥".repeat(Math.max(0, G.lives == null ? 3 : G.lives)), "#2980b9");
+  if(G.flashT > 0 && G.flash) banner(ctx, 960, G.flash, "#2980b9", 118);
+  if(G.phase === "result") banner(ctx, 960, (G.hits || 0) + " 拍！", "#2980b9", 118);
+}
+
+function drawTableTennis(ctx, now){
+  // 球桌俯視
+  ctx.fillStyle = "rgba(23,50,79,.25)"; rr(ctx, 308, 82, 360, 420, 18); ctx.fill();
+  ctx.fillStyle = "#1d5fae"; rr(ctx, 300, 70, 360, 420, 18); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 6; rr(ctx, 316, 86, 328, 388, 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(480, 86); ctx.lineTo(480, 474); ctx.stroke();
+  // 球網
+  ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(292, 272, 376, 16);
+  ctx.fillStyle = "#17324f"; ctx.fillRect(292, 272, 376, 5);
+  // 擊球區
+  var bt = G.ballDur ? (G.ballT || 0) / G.ballDur : 0;
+  var inZone = bt >= 0.72 && bt <= 1.0;
+  ctx.fillStyle = inZone ? "rgba(42,157,74,.5)" : "rgba(42,157,74,.22)";
+  ctx.fillRect(316, 392, 328, 82);
+  ctx.fillStyle = "#fff"; ctx.font = "900 18px 'PingFang TC',sans-serif";
+  ctx.textAlign = "center"; ctx.fillText("擊球區", 480, 466);
+  // 對手（上方）
+  drawKid(ctx, 480, 44, 0.95, "#c0392b", now/220, { running:false, armUp:true });
+  // 球
+  var ballX = (G.ballFromX || 480) + ((G.ballToX || 480) - (G.ballFromX || 480)) * clamp(bt, 0, 1);
+  var ballY = 118 + (438 - 118) * clamp(bt, 0, 1);
+  var ballR = 13 + bt * 7;
+  ctx.fillStyle = "rgba(23,50,79,.3)";
+  ctx.beginPath(); ctx.ellipse(ballX + 8, ballY + 14, ballR, ballR * 0.45, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(ballX, ballY, ballR, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#f2760a"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(ballX, ballY, ballR, 0, Math.PI*2); ctx.stroke();
+  // 玩家球拍
+  var padX = G.paddleX || 480, padY = 448;
+  ctx.save(); ctx.translate(padX, padY); ctx.rotate((G.swingT || 0) > 0.2 ? -0.5 : 0);
+  ctx.fillStyle = "#8a5a33"; rr(ctx, -9, 26, 18, 42, 7); ctx.fill();
+  ctx.fillStyle = "#c0392b";
+  ctx.beginPath(); ctx.ellipse(0, 0, 46, 40, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#7a1f14"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 46, 40, 0, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#17324f"; ctx.font = "900 19px 'PingFang TC',sans-serif";
+  ctx.fillText(S.name + "的球拍", padX, 532);
+  progressBar(ctx, clamp((G.hits || 0) / 20, 0, 1),
+    "連續 " + (G.hits || 0) + " 球　生命 " + "♥".repeat(Math.max(0, G.lives == null ? 3 : G.lives)), "#c0392b");
+  if(G.flashT > 0 && G.flash) banner(ctx, 960, G.flash, "#c0392b", 118);
+  if(G.phase === "result") banner(ctx, 960, (G.hits || 0) + " 球！", "#c0392b", 118);
+}
+
+function drawBaseball(ctx, now){
+  ctx.fillStyle = "#4da843"; ctx.fillRect(0, 300, 960, 240);
+  ctx.fillStyle = "#d9a066";
+  ctx.beginPath(); ctx.moveTo(480, 540); ctx.lineTo(180, 300); ctx.lineTo(780, 300); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#e8c39a";
+  ctx.beginPath(); ctx.ellipse(480, 318, 92, 30, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(480, 492, 150, 42, 0, 0, Math.PI*2); ctx.fill();
+  // 投手
+  drawKid(ctx, 480, 306, 0.92, "#2c3e50", now/240, { running:false, armUp:true });
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC',sans-serif";
+  ctx.textAlign = "center"; ctx.fillText("投手", 480, 216);
+  // 打者
+  var swung = !!G.swing;
+  drawKid(ctx, 338, 452, 1.3, jersey(), 0, { running:false, armUp:true });
+  ctx.fillText(S.name, 338, 348);
+  // 球棒
+  ctx.save(); ctx.translate(376, 392); ctx.rotate(swung ? 1.9 : -0.7);
+  ctx.strokeStyle = "#c98d4b"; ctx.lineWidth = 13; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -104); ctx.stroke();
+  ctx.restore();
+  // 本壘與目標圈
+  var tx = 520, ty = 428;
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.moveTo(tx - 30, ty + 42); ctx.lineTo(tx + 30, ty + 42); ctx.lineTo(tx + 30, ty + 62);
+  ctx.lineTo(tx, ty + 82); ctx.lineTo(tx - 30, ty + 62); ctx.closePath(); ctx.fill();
+  var pt = G.pitchDur ? (G.pitchT || 0) / G.pitchDur : 0;
+  var waiting = (G.waitT || 0) > 0 || G.phase === "intro";
+  ctx.strokeStyle = "#2a9d4a"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(tx, ty, 30, 0, Math.PI*2); ctx.stroke();
+  if(!waiting && !swung && G.phase === "pitch"){
+    var ringR = 30 + Math.max(0, 0.92 - pt) * 190;
+    ctx.strokeStyle = Math.abs(pt - 0.92) < 0.13 ? "#2a9d4a" : "#e63946";
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(tx, ty, ringR, 0, Math.PI*2); ctx.stroke();
+  }
+  // 球
+  var bx, by, br;
+  if(waiting){
+    bx = 516; by = 252; br = 11;
+  }else if(swung && G.swing.pts > 0){
+    var ft = clamp((pt - 0.92) * 3.2, 0, 1);
+    bx = tx + ft * (G.swing.pts === 4 ? 330 : 210);
+    by = ty - ft * (G.swing.pts === 4 ? 330 : 190);
+    br = 24 - ft * 13;
+  }else{
+    var bt2 = clamp(pt / 0.92, 0, 1.15);
+    bx = 516 + (tx - 516) * bt2;
+    by = 252 + (ty - 252) * bt2;
+    br = 11 + bt2 * 15;
+  }
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#e63946"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx - br*0.45, by, br*0.62, -1.1, 1.1); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx + br*0.45, by, br*0.62, Math.PI-1.1, Math.PI+1.1); ctx.stroke();
+  progressBar(ctx, clamp(((G.ball || 1) - 1) / 8, 0, 1),
+    "第 " + (G.ball || 1) + " / 8 顆　得分 " + (G.score || 0), "#2c3e50");
+  if(G.flashT > 0 && G.flash) banner(ctx, 960, G.flash, "#2c3e50", 118);
+  if(G.phase === "result") banner(ctx, 960, (G.score || 0) + " 分！", "#2c3e50", 118);
+}
+
+function drawSwimmer(ctx, x, y, color, phase, isPlayer){
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  for(var i=0;i<5;i++){
+    ctx.beginPath();
+    ctx.arc(-34 - i * 13, Math.sin(phase * 2 + i) * 7, 6 - i * 0.7, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // 手臂交替划水
+  ctx.strokeStyle = "#f2b183"; ctx.lineWidth = 10; ctx.lineCap = "round";
+  var a1 = Math.sin(phase), a2 = Math.sin(phase + Math.PI);
+  ctx.beginPath(); ctx.moveTo(14, -8); ctx.lineTo(14 + a1 * 30, -30 - Math.max(0, a1) * 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14, 8); ctx.lineTo(14 + a2 * 30, 30 + Math.max(0, a2) * 8); ctx.stroke();
+  // 身體
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(0, 0, 36, 15, 0, 0, Math.PI*2); ctx.fill();
+  // 腿打水
+  ctx.strokeStyle = "#f2b183"; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(-32, -5); ctx.lineTo(-56, -10 + Math.sin(phase * 2) * 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-32, 5); ctx.lineTo(-56, 10 - Math.sin(phase * 2) * 7); ctx.stroke();
+  // 泳帽頭
+  ctx.fillStyle = "#f7c59b";
+  ctx.beginPath(); ctx.arc(38, 0, 14, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = isPlayer ? "#ffc531" : color;
+  ctx.beginPath(); ctx.arc(38, 0, 14, Math.PI * 0.6, Math.PI * 1.7); ctx.fill();
+  ctx.restore();
+}
+function drawSwimming(ctx, now){
+  var poolY = 120, laneH = 82;
+  ctx.fillStyle = "#e8f6fb"; ctx.fillRect(0, poolY - 26, 960, laneH * 4 + 52);
+  var dist = G.dist || 0;
+  var cam = clamp(dist - 7, 0, 25 - 24);
+  var pxPerM = 960 / 27;
+  function X(m){ return (m - cam) * pxPerM + 40; }
+  for(var lane=0; lane<4; lane++){
+    var ly = poolY + lane * laneH;
+    ctx.fillStyle = lane % 2 ? "#35c4f3" : "#29b6ec";
+    ctx.fillRect(0, ly, 960, laneH);
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 4; ctx.setLineDash([18, 14]);
+    ctx.beginPath(); ctx.moveTo(0, ly + laneH); ctx.lineTo(960, ly + laneH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = lane % 2 ? "#e63946" : "#ffc531";
+    for(var f=0; f<12; f++){
+      ctx.beginPath(); ctx.arc(44 + f * 80, ly + laneH, 6, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.font = "900 17px sans-serif"; ctx.textAlign = "center";
+  for(var m=0;m<=25;m+=5){
+    var x = X(m);
+    if(x < -30 || x > 990) continue;
+    ctx.strokeStyle = m === 25 ? "#17324f" : "rgba(255,255,255,.7)";
+    ctx.lineWidth = m === 25 ? 7 : 3;
+    ctx.beginPath(); ctx.moveTo(x, poolY); ctx.lineTo(x, poolY + laneH * 4); ctx.stroke();
+    ctx.fillStyle = "#0e7fb8"; ctx.fillText(m + "m", x, poolY - 34);
+  }
+  var t = G.time || 0;
+  var rivals = [
+    { pace:25/19.5, color:"#e63946", lane:0 },
+    { pace:25/23, color:"#2a9d4a", lane:3 }
+  ];
+  rivals.forEach(function(rv){
+    var rd = G.phase === "running" || G.phase === "result" ? Math.min(25, rv.pace * t) : 0;
+    var rx = X(rd);
+    if(rx > -80 && rx < 1040)
+      drawSwimmer(ctx, rx, poolY + rv.lane * laneH + laneH/2, rv.color, now/130 + rv.lane, false);
+  });
+  drawSwimmer(ctx, X(dist), poolY + laneH * 1.5, jersey(),
+    (G.strokes || 0) * 1.7 + (G.phase === "running" ? now/150 : 0), true);
+  ctx.fillStyle = "#17324f"; ctx.font = "900 18px 'PingFang TC',sans-serif";
+  ctx.fillText(S.name, X(dist), poolY + laneH * 1.5 - 44);
+  progressBar(ctx, dist/25,
+    Math.floor(dist) + " / 25 公尺　⏱ " + fmt(G.time || 0) + " 秒", "#0097c7");
+  if(G.phase === "running")
+    zoneBar(ctx, clamp(G.breath || 0, 0, 1),
+      (G.breathMsgT > 0 && G.breathMsg) ? G.breathMsg :
+        ((G.breath || 0) >= 0.72 ? "就是現在，換氣！" : "換氣條到綠色區按換氣"),
+      0.72, 1.0);
+  if(G.phase === "result") banner(ctx, 960, fmt(G.time || 0) + " 秒！", "#0097c7", 84);
+}
+
+function drawSoccer(ctx, now){
+  ctx.fillStyle = "#4da843"; ctx.fillRect(0, 360, 960, 180);
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(480, 540, 240, 72, 0, Math.PI, Math.PI*2); ctx.stroke();
+  // 球門
+  var gx = 280, gy = 140, gw = 400, gh = 252;
+  ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(gx, gy, gw, gh);
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2;
+  for(var i=1;i<10;i++){
+    ctx.beginPath(); ctx.moveTo(gx + i * gw/10, gy); ctx.lineTo(gx + i * gw/10, gy + gh); ctx.stroke();
+  }
+  for(var j=1;j<6;j++){
+    ctx.beginPath(); ctx.moveTo(gx, gy + j * gh/6); ctx.lineTo(gx + gw, gy + j * gh/6); ctx.stroke();
+  }
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 12;
+  ctx.strokeRect(gx, gy, gw, gh);
+  // 守門員
+  var keeperX = 480;
+  if(G.phase === "flying" || G.phase === "result"){
+    var kft = clamp((G.flyT || 0) / 0.55, 0, 1);
+    keeperX = 480 + ((G.keeperX || 480) - 480) * kft;
+  }
+  var dive = (G.phase === "flying" || G.phase === "result") && Math.abs(keeperX - 480) > 40;
+  ctx.save();
+  ctx.translate(keeperX, gy + gh - 52);
+  if(dive) ctx.rotate((keeperX > 480 ? 1 : -1) * 0.85 * clamp((G.flyT || 0) / 0.55, 0, 1));
+  ctx.translate(-keeperX, -(gy + gh - 52));
+  drawKid(ctx, keeperX, gy + gh - 52, 1.3, "#ffc531", 0, { running:false, armUp:true });
+  ctx.restore();
+  ctx.fillStyle = "#17324f"; ctx.font = "900 17px 'PingFang TC',sans-serif";
+  ctx.textAlign = "center"; ctx.fillText("守門員", keeperX, gy + gh + 26);
+  // 瞄準點
+  if(G.phase === "aim" || G.phase === "power"){
+    var ax = G.aimX || 480, ay = G.aimY || 262;
+    var inGoal = ax > gx && ax < gx + gw && ay > gy && ay < gy + gh;
+    ctx.strokeStyle = inGoal ? "#e63946" : "#17324f"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(ax, ay, 26, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ax - 40, ay); ctx.lineTo(ax - 14, ay);
+    ctx.moveTo(ax + 14, ay); ctx.lineTo(ax + 40, ay);
+    ctx.moveTo(ax, ay - 40); ctx.lineTo(ax, ay - 14);
+    ctx.moveTo(ax, ay + 14); ctx.lineTo(ax, ay + 40);
+    ctx.stroke();
+    ctx.fillStyle = "#e63946";
+    ctx.beginPath(); ctx.arc(ax, ay, 6, 0, Math.PI*2); ctx.fill();
+  }
+  // 球
+  var bx, by, br;
+  if(G.phase === "flying" || G.phase === "result"){
+    var ft = clamp((G.flyT || 0) / 0.8, 0, 1);
+    bx = 480 + ((G.aimX || 480) - 480) * ft;
+    by = 492 + ((G.aimY || 262) - 492) * ft;
+    br = 30 - ft * 14;
+    if(G.result1 && G.result1.saved && ft >= 1){
+      bx += (keeperX > 480 ? -70 : 70); by += 60;
+    }
+  }else{
+    bx = 480; by = 492; br = 30;
+  }
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#17324f"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#17324f";
+  [[0,0],[-0.55,-0.4],[0.55,-0.4],[-0.4,0.55],[0.4,0.55]].forEach(function(p){
+    ctx.beginPath(); ctx.arc(bx + p[0]*br, by + p[1]*br, br*0.24, 0, Math.PI*2); ctx.fill();
+  });
+  progressBar(ctx, clamp(((G.shot || 1) - 1) / 6, 0, 1),
+    "第 " + (G.shot || 1) + " / 6 球　得分 " + (G.score || 0), "#27ae60");
+  if(G.phase === "power")
+    zoneBar(ctx, (G.power || 0) / 100, "力道（綠色區最好，太小會被撲到）", 0.55, 0.85);
+  if(G.phase === "result") banner(ctx, 960, (G.score || 0) + " 分！", "#27ae60", 92);
+}
+
+/* ---------------- 主迴圈 ---------------- */
+var lastTs = 0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+  lastTs = ts;
+  /* 某一幀出錯不要讓整個畫面停住，下一幀繼續跑 */
+  try{
+    if(!$("gameScreen").hidden && $("taskOverlay").hidden){
+      updatePlayer(dt);
+      drawMap(ts);
+    }
+  }catch(e){}
+  try{
+    if(!$("taskOverlay").hidden && G){
+      updateGame(dt);
+      drawGame(ts);
+    }
+  }catch(e){}
+}
+
+/* ---------------- 初始化 ---------------- */
+renderSwatches();
+renderGrades();
+syncPreview();
+renderAll();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
